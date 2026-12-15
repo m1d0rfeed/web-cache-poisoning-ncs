@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Campus Notice Board{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="mode-{{ mode }}">
+  <div class="lab-strip">
+    <div class="container lab-strip__inner">
+      <span class="lab-strip__label">Isolated web cache laboratory</span>
+      <span class="mode-pill mode-pill--{{ mode }}">Lab mode: {{ mode }}</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand__mark" aria-hidden="true">IU</span>
+        <span class="brand__text">
+          <span class="brand__name">Campus Notice Board</span>
+          <span class="brand__sub">Innopolis University · Student Services</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}is-active{% endif %}">Home</a>
+        <a href="{{ url_for('notice', id=1) }}" class="{% if request.endpoint == 'notice' %}is-active{% endif %}">Featured notice</a>
+        <a href="{{ url_for('lab') }}" class="{% if request.endpoint == 'lab' %}is-active{% endif %}">Lab observer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>Network and Cyber Security group project · Web Cache Poisoning: Denial of Service Attack and Mitigation</p>
+      <p class="muted">Local laboratory environment · Loopback access only</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

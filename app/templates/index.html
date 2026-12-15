@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Campus Notice Board · Innopolis University{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Student notices · Winter 2026</p>
+  <h1>Campus Notice Board</h1>
+  <p class="lead">Official announcements for students and staff. This notice board runs inside an isolated laboratory environment, so its caching behaviour can be observed safely.</p>
+</section>
+
+<div class="home-grid">
+  <article class="card notice-featured">
+    <div class="notice-meta">
+      <span class="tag">{{ featured.category }}</span>
+      <span class="ref">{{ featured.ref }}</span>
+      <span class="dot" aria-hidden="true">·</span>
+      <time>{{ featured.date }}</time>
+    </div>
+    <h2>{{ featured.title }}</h2>
+    <p>{{ featured.summary }}</p>
+    <a class="button" href="{{ url_for('notice', id=featured.id) }}">Read the full notice <span aria-hidden="true">→</span></a>
+  </article>
+
+  <aside class="card delivery-card" aria-labelledby="delivery-title">
+    <h2 id="delivery-title" class="card-title">Page delivery</h2>
+    <dl class="kv">
+      <div>
+        <dt>Permanent link</dt>
+        <dd><code id="canonical-link">{{ canonical_url }}</code></dd>
+      </div>
+      <div>
+        <dt>Rendered at</dt>
+        <dd><time id="rendered-at">{{ rendered_at }}</time></dd>
+      </div>
+      <div>
+        <dt>Cache policy</dt>
+        <dd>public, max-age={{ cache_ttl_seconds }}s</dd>
+      </div>
+    </dl>
+    <p class="fine-print">These values are produced by the Flask application and are stored with the page when Nginx caches it.</p>
+  </aside>
+</div>
+
+<section class="section" aria-labelledby="more-title">
+  <div class="section-heading">
+    <h2 id="more-title">More notices</h2>
+    <span class="section-note">{{ more_notices|length }} announcements</span>
+  </div>
+  <div class="notice-list">
+    {% for item in more_notices %}
+    <article class="card notice-item">
+      <div class="notice-meta">
+        <span class="tag">{{ item.category }}</span>
+        <span class="ref">{{ item.ref }}</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <time>{{ item.date }}</time>
+      </div>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.summary }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
