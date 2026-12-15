@@ -1,0 +1,7 @@
+# Runtime dependencies (installed in the Docker image and used by the tests).
+Flask==3.1.3
+gunicorn==23.0.0
+
+# Test dependencies (used on the host by pytest).
+pytest==9.1.1
+requests==2.32.5

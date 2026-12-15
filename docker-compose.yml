@@ -1,0 +1,92 @@
+# =============================================================================
+# Web Cache Poisoning: Denial of Service Attack and Mitigation
+# Isolated two-container laboratory: Flask backend + Nginx caching proxy.
+#
+# Usage:
+#   ./scripts/deploy.sh vulnerable     (or: make up)
+#   ./scripts/deploy.sh secure         (or: make up-secure)
+#   ./scripts/stop.sh                  (or: make down)
+#
+# Only Nginx is published, and only on 127.0.0.1:8088 (loopback). The Flask
+# service is reachable only from the internal Docker network.
+# =============================================================================
+
+name: web-cache-poisoning-ncs
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: web-cache-poisoning-ncs-app:1.0.0
+    environment:
+      LAB_MODE: ${LAB_MODE:-vulnerable}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-127.0.0.1,localhost}
+    expose:
+      - "5000"
+    networks:
+      - lab
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; r = urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=2); sys.exit(0 if r.status == 200 else 1)"
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  nginx:
+    # Pinned to the image digest tested for this project (nginx 1.30.6).
+    image: nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+    environment:
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
+    volumes:
+      # LAB_MODE selects the Nginx configuration that is mounted read-only.
+      - ./nginx/${LAB_MODE:-vulnerable}/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      # Bound to loopback only: the lab is not reachable from other machines.
+      - "127.0.0.1:8088:8080"
+    # The proxy cache lives in RAM. Restarting this container clears it and
+    # resets the cache manager state, which makes cache resets deterministic.
+    tmpfs:
+      - /var/cache/nginx/cache:rw,noexec,nosuid,size=64m,uid=101,gid=101,mode=700
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      # 'lab' reaches the Flask backend; 'edge' is required only because Docker
+      # does not publish ports for containers attached solely to an internal
+      # network. Nginx is still reachable from the host via loopback only.
+      - lab
+      - edge
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  # Internal network shared by Flask and Nginx. The Flask backend has no
+  # interface on any other network and therefore no route to external hosts.
+  lab:
+    driver: bridge
+    internal: true
+  # External-facing bridge used by Nginx for the loopback port mapping.
+  edge:
+    driver: bridge

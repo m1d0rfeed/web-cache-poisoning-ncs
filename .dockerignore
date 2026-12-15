@@ -1,0 +1,20 @@
+# Keep the Docker build context limited to the application itself.
+.git
+.gitignore
+.dockerignore
+docs
+report
+demo
+tests
+scripts
+nginx
+Makefile
+README.md
+docker-compose.yml
+__pycache__
+*.pyc
+.pytest_cache
+.venv
+venv
+.env
+*.log
