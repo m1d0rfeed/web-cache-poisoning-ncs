@@ -1,0 +1,97 @@
+# =============================================================================
+# VULNERABLE laboratory configuration for the Nginx caching reverse proxy.
+#
+# FOR ISOLATED LOCAL TRAINING ONLY - DO NOT USE IN PRODUCTION.
+#
+# This configuration intentionally contains two weaknesses:
+#
+#   Scenario A (Web Cache Poisoning):
+#     Nginx forwards the client-supplied X-Forwarded-Host header to Flask and
+#     does not include that header in the cache key. Flask trusts the header
+#     through ProxyFix and renders it into absolute ("permanent") links.
+#
+#   Scenario B (Cache-Poisoned Denial of Service):
+#     The cache key is only scheme + host + path (the query string is ignored),
+#     and 404 responses are cached. A single request for /notice?id=999 stores
+#     a 404 page under the key shared with /notice?id=1.
+#
+# The file is processed by the official nginx image entrypoint: ${CACHE_TTL_SECONDS}
+# is replaced with the value from the environment, while Nginx variables such
+# as $host and $uri stay untouched.
+# =============================================================================
+
+log_format lab '$time_iso8601 $remote_addr "$request" $status '
+               'cache=$upstream_cache_status bytes=$body_bytes_sent '
+               'rt=$request_time host="$host" xfh="$http_x_forwarded_host" '
+               'xff="$http_x_forwarded_for" ua="$http_user_agent"';
+
+upstream campus_app {
+    server app:5000;
+    keepalive 8;
+}
+
+# In-memory cache directory (mounted as tmpfs by docker-compose.yml).
+proxy_cache_path /var/cache/nginx/cache levels=1:2 keys_zone=campus_cache:10m
+                 max_size=64m inactive=10m use_temp_path=off;
+
+server {
+    listen 8080 default_server;
+    server_name _;
+
+    access_log /dev/stdout lab;
+    server_tokens off;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $http_host;
+
+    # VULNERABLE (Scenario A): forward the client-supplied X-Forwarded-Host
+    # header unchanged. When the header is absent, Nginx does not pass it.
+    proxy_set_header X-Forwarded-Host $http_x_forwarded_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+    # Health endpoint: never cached.
+    location = /healthz {
+        proxy_pass http://campus_app;
+        proxy_cache off;
+        add_header X-Cache-Status "BYPASS" always;
+        add_header X-Lab-Mode "vulnerable" always;
+        access_log off;
+    }
+
+    # Laboratory observer page: never cached.
+    location = /lab {
+        proxy_pass http://campus_app;
+        proxy_cache off;
+        add_header X-Cache-Status "BYPASS" always;
+        add_header X-Lab-Mode "vulnerable" always;
+    }
+
+    # Static assets: served by Flask, not stored in the proxy cache.
+    location /static/ {
+        proxy_pass http://campus_app;
+        proxy_cache off;
+        add_header X-Cache-Status "BYPASS" always;
+        add_header X-Lab-Mode "vulnerable" always;
+    }
+
+    # Public pages: cached in the shared campus_cache zone.
+    location / {
+        proxy_pass http://campus_app;
+        proxy_cache campus_cache;
+
+        # VULNERABLE (Scenario B): the cache key ignores the query string.
+        # /notice?id=1 and /notice?id=999 therefore share one cache entry.
+        proxy_cache_key "$scheme$host$uri";
+
+        # VULNERABLE (Scenario B): error responses (404) are cached for the
+        # whole TTL, exactly like successful responses.
+        proxy_cache_valid 200 ${CACHE_TTL_SECONDS}s;
+        proxy_cache_valid 404 ${CACHE_TTL_SECONDS}s;
+
+        add_header X-Cache-Status $upstream_cache_status always;
+        add_header X-Lab-Mode "vulnerable" always;
+    }
+}
