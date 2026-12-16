@@ -1,0 +1,42 @@
+Integration check of contribution stages 01 -> 02 -> 03
+Executed on Kali Linux inside temporary stage checkouts (git branches stage1, stage2, stage3).
+
+=== Stage 1: feature/01-infrastructure-diana (Diana Kalugina) ===
+commit: 5bf326f stage1: infrastructure, application, vulnerable Nginx config and PlantUML architecture diagrams (work package 01)
+--- unit tests
+.......................                                                  [100%]
+23 passed in 1.05s
+--- deploy vulnerable + health
+web-cache-poisoning-ncs-nginx-1   nginx     Up 3 seconds (healthy)   80/tcp, 127.0.0.1:8088->8080/tcp
+Health check: {"cache_ttl_seconds":300,"mode":"vulnerable","status":"ok","time":"2026-12-16T09:50:01+00:00","version":"1.0.0"}
+Notice board : http://127.0.0.1:8088/
+HTTP / -> 200
+X-Cache-Status chain (reset then two GET /):
+X-Cache-Status: MISS
+X-Cache-Status: HIT
+
+=== Stage 2: + feature/02-vulnerability-research (Ilvina Akhmetzianova) ===
+files added in stage2: 15
+--- poc_scenario_a.sh
+exit=0
+POISONED: the independent visitor received the cached response created by the attacker.
+Cached permanent link     : http://campus-notices.example/
+Cache status for visitor  : HIT
+--- poc_scenario_b.sh
+exit=0
+DENIAL OF SERVICE: the valid notice is unavailable; a cached error is served to every visitor.
+Status served to the visitor   : HTTP 404 (cache HIT)
+RECOVERED: after the cache reset the legitimate notice is available again.
+
+=== Stage 3: + feature/03-mitigation (Sofia Pariiskaia) ===
+files added in stage3: 8
+--- deploy secure + health
+Health check: {"cache_ttl_seconds":300,"mode":"secure","status":"ok","time":"2026-12-16T09:50:31+00:00","version":"1.0.0"}
+--- test_security_regression.py
+...........                                                              [100%]
+11 passed in 7.75s
+--- functional diff lines: 133
+
+=== Stage verification finished; final project secure deployment restored ===
+{"cache_ttl_seconds":300,"mode":"secure","status":"ok","time":"2026-12-16T09:51:01+00:00","version":"1.0.0"}
+

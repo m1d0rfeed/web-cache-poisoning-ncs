@@ -1,9 +1,9 @@
 /*
- * Cache observer for the Campus Notice Board laboratory.
+ * Cache observer.
  *
- * The page is served by Nginx with caching disabled. Every probe is a real
- * HTTP request to a public page. The result panel is built only from the
- * actual response status, headers and HTML returned by that request.
+ * Every probe is a real HTTP request to a public page through Nginx. The
+ * result table is built only from the response status, headers and HTML that
+ * come back from that request.
  */
 (function () {
   "use strict";
@@ -21,21 +21,12 @@
     return node;
   }
 
-  function addRow(list, label, value, asCode) {
-    var row = el("div", "kv__row");
-    row.appendChild(el("dt", null, label));
-    var dd = el("dd");
-    if (asCode) {
-      dd.appendChild(el("code", null, value));
-    } else {
-      dd.textContent = String(value);
-    }
-    row.appendChild(dd);
-    list.appendChild(row);
+  function status(text, kind) {
+    return el("span", "status-pill status-pill--" + kind, text);
   }
 
-  function pill(text, kind) {
-    return el("span", "status-pill status-pill--" + kind, text);
+  function statusKind(code) {
+    return code >= 400 ? "bad" : "ok";
   }
 
   function cacheKind(cacheStatus) {
@@ -43,7 +34,7 @@
       return "ok";
     }
     if (cacheStatus === "MISS") {
-      return "info";
+      return "warn";
     }
     return "muted";
   }
@@ -56,12 +47,7 @@
     }
   }
 
-  /*
-   * Open-source Nginx does not send an Age header for cached responses.
-   * The age of a response is therefore calculated from two real headers:
-   * Date (when Nginx sent the response) and X-Rendered-At (when Flask
-   * generated the page). For a cached HIT the difference keeps growing.
-   */
+  /* Nginx does not send Age, so compute it from Date and X-Rendered-At. */
   function secondsSinceRender(renderedHeader, dateHeader) {
     if (!renderedHeader || !dateHeader) {
       return null;
@@ -76,47 +62,39 @@
     return seconds >= 0 ? seconds : null;
   }
 
-  /*
-   * Build a short interpretation from the real response values. Nothing here
-   * is hard-coded: every branch depends on the status, headers and HTML that
-   * were just received.
-   */
+  function addRow(tbody, label, value, asCode) {
+    var tr = el("tr");
+    tr.appendChild(el("th", null, label));
+    var td = el("td");
+    if (value instanceof Node) {
+      td.appendChild(value);
+    } else if (asCode) {
+      td.appendChild(el("code", null, value));
+    } else {
+      td.textContent = String(value);
+    }
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
   function interpret(result) {
     if (result.status >= 400) {
-      return {
-        kind: "danger",
-        text: "Error response (" + result.status + "). A visitor requesting this page would not receive the expected content."
-      };
+      return { kind: "bad", text: "Error response. The page is not available to visitors." };
     }
     if (result.canonical && hostOf(result.canonical) !== pageHost) {
       return {
-        kind: "danger",
-        text: "Modified response. The page is served with status " + result.status +
-          ", but its permanent link points to " + hostOf(result.canonical) +
+        kind: "bad",
+        text: "Modified page. The permanent link points to " + hostOf(result.canonical) +
           " instead of " + pageHost + "."
       };
     }
     if (result.cacheStatus === "HIT") {
-      return {
-        kind: "ok",
-        text: "Legitimate page served from the Nginx cache. The stored copy was reused without contacting Flask."
-      };
+      return { kind: "ok", text: "Cached copy served by Nginx. Page content is legitimate." };
     }
     if (result.cacheStatus === "MISS") {
-      return {
-        kind: "info",
-        text: "Legitimate page rendered by Flask (cache MISS). This response is now stored by Nginx for the cache TTL."
-      };
+      return { kind: "muted", text: "Rendered by Flask (cache miss). The response is now cached for the TTL." };
     }
-    return {
-      kind: "muted",
-      text: "Response received. Cache status: " + result.cacheStatus + "."
-    };
-  }
-
-  function renderError(container, message) {
-    container.replaceChildren();
-    container.appendChild(el("p", "interpretation interpretation--danger", message));
+    return { kind: "muted", text: "Response received. Cache status: " + result.cacheStatus + "." };
   }
 
   async function probe(card) {
@@ -125,13 +103,11 @@
     var button = card.querySelector(".probe-button");
 
     button.disabled = true;
-    container.replaceChildren(el("p", "probe-empty", "Sending a real request to " + target + " ..."));
+    container.replaceChildren(el("p", "empty", "Requesting " + target + " ..."));
 
     var response;
     var html;
     try {
-      // cache: "no-store" keeps the browser HTTP cache out of the way. The
-      // request itself still passes through Nginx and its server-side cache.
       response = await fetch(target, {
         method: "GET",
         cache: "no-store",
@@ -140,7 +116,7 @@
       });
       html = await response.text();
     } catch (error) {
-      renderError(container, "Request failed: " + error.message);
+      container.replaceChildren(el("p", "verdict verdict--bad", "Request failed: " + error.message));
       button.disabled = false;
       return;
     }
@@ -149,7 +125,6 @@
     var headingNode = doc.querySelector("h1");
     var canonicalNode = doc.querySelector("#canonical-link");
     var requestUrlNode = doc.querySelector("#request-url");
-    var renderedNode = doc.querySelector("#rendered-at");
 
     var result = {
       status: response.status,
@@ -159,43 +134,37 @@
       renderedHeader: response.headers.get("X-Rendered-At") || "not set",
       date: response.headers.get("Date") || "not set",
       labMode: response.headers.get("X-Lab-Mode") || "not set",
-      heading: headingNode ? headingNode.textContent.trim() : "(no heading found)",
+      heading: headingNode ? headingNode.textContent.trim() : "(no heading)",
       canonical: canonicalNode ? canonicalNode.textContent.trim() : "",
-      requestUrl: requestUrlNode ? requestUrlNode.textContent.trim() : "",
-      renderedHtml: renderedNode ? renderedNode.textContent.trim() : ""
+      requestUrl: requestUrlNode ? requestUrlNode.textContent.trim() : ""
     };
-
-    container.replaceChildren();
-
-    var pills = el("div", "probe-pills");
-    pills.appendChild(pill("HTTP " + result.status, result.status >= 400 ? "danger" : "ok"));
-    pills.appendChild(pill("Cache: " + result.cacheStatus, cacheKind(result.cacheStatus)));
-    container.appendChild(pills);
 
     var age = secondsSinceRender(result.renderedHeader, result.date);
 
-    var list = el("dl", "kv kv--result");
-    addRow(list, "HTTP status", result.status + (result.statusText ? " " + result.statusText : ""), false);
-    addRow(list, "Cache status", result.cacheStatus, true);
-    addRow(list, "Response age (computed)", age !== null ? age + " s after render" : "not available", false);
-    addRow(list, "Cache-Control", result.cacheControl, true);
-    addRow(list, "X-Rendered-At", result.renderedHeader, true);
-    addRow(list, "Response Date", result.date, false);
-    addRow(list, "X-Lab-Mode", result.labMode, true);
-    addRow(list, "Page heading", result.heading, false);
+    container.replaceChildren();
+    var table = el("table", "data result");
+    var tbody = el("tbody");
+    addRow(tbody, "Status", status(result.status + (result.statusText ? " " + result.statusText : ""), statusKind(result.status)));
+    addRow(tbody, "Cache", status(result.cacheStatus, cacheKind(result.cacheStatus)));
+    addRow(tbody, "Age", age !== null ? age + " s after render" : "n/a");
+    addRow(tbody, "Cache-Control", result.cacheControl, true);
+    addRow(tbody, "Rendered at", result.renderedHeader, true);
+    addRow(tbody, "Response date", result.date);
+    addRow(tbody, "Lab mode", result.labMode, true);
+    addRow(tbody, "Heading", result.heading);
     if (result.status < 400) {
-      addRow(list, "Permanent link in HTML", result.canonical || "(not found)", true);
-    } else if (result.requestUrl) {
-      addRow(list, "Requested URL in HTML", result.requestUrl, true);
+      addRow(tbody, "Permanent link", result.canonical || "(not found)", true);
+    } else {
+      addRow(tbody, "Requested URL", result.requestUrl || "(not found)", true);
     }
-    addRow(list, "Rendered at (HTML)", result.renderedHtml || "(not found)", true);
-    container.appendChild(list);
+    table.appendChild(tbody);
+    container.appendChild(table);
 
     var verdict = interpret(result);
-    container.appendChild(el("p", "interpretation interpretation--" + verdict.kind, verdict.text));
+    container.appendChild(el("p", "verdict verdict--" + verdict.kind, verdict.text));
 
-    var details = el("details", "raw-headers");
-    details.appendChild(el("summary", null, "Raw response headers"));
+    var details = el("details", "headers");
+    details.appendChild(el("summary", null, "Response headers"));
     var lines = [];
     response.headers.forEach(function (value, name) {
       lines.push(name + ": " + value);

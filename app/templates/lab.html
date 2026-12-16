@@ -1,95 +1,61 @@
 {% extends "base.html" %}
-{% block title %}Lab observer · Campus Notice Board{% endblock %}
+{% block title %}Cache observer · Campus Notice Board{% endblock %}
 
 {% block content %}
-<section class="hero hero--compact">
-  <p class="eyebrow">Laboratory tools</p>
-  <h1>Cache observer</h1>
-  <p class="lead">This page is never cached. Each probe sends a real HTTP request through Nginx and reports the status, cache result and content that a visitor actually receives.</p>
+<h1 class="page-title">Cache observer</h1>
+<p class="page-sub">Probes are sent through Nginx. This page is never cached.</p>
+
+<section class="block">
+  <h2 class="section-title">Environment</h2>
+  <table class="data env">
+    <tbody>
+      <tr>
+        <th>Mode</th>
+        <td><span class="mode mode--{{ mode }}">{{ mode }}</span></td>
+        <th>Nginx config</th>
+        <td><code>{{ nginx_config }}</code></td>
+      </tr>
+      <tr>
+        <th>Cache TTL</th>
+        <td>{{ cache_ttl_seconds }} s</td>
+        <th>Allowed hosts</th>
+        <td><code>{{ allowed_hosts }}</code></td>
+      </tr>
+      <tr>
+        <th>Observer cache</th>
+        <td><code>BYPASS</code></td>
+        <th>App version</th>
+        <td>{{ app_version }}</td>
+      </tr>
+    </tbody>
+  </table>
 </section>
 
-<section class="card observer-env" aria-labelledby="env-title">
-  <div class="observer-env__head">
-    <div>
-      <p class="eyebrow">Environment</p>
-      <h2 id="env-title">Current laboratory configuration</h2>
-    </div>
-    <span class="mode-pill mode-pill--{{ mode }}">Lab mode: {{ mode }}</span>
-  </div>
-  <dl class="kv kv--grid">
-    <div>
-      <dt>Application mode</dt>
-      <dd><code>{{ mode }}</code></dd>
-    </div>
-    <div>
-      <dt>Nginx configuration</dt>
-      <dd><code>{{ nginx_config }}</code></dd>
-    </div>
-    <div>
-      <dt>Cache TTL</dt>
-      <dd>{{ cache_ttl_seconds }} seconds</dd>
-    </div>
-    <div>
-      <dt>Allowed hosts</dt>
-      <dd><code>{{ allowed_hosts }}</code></dd>
-    </div>
-    <div>
-      <dt>This page</dt>
-      <dd><code>X-Cache-Status: BYPASS</code></dd>
-    </div>
-    <div>
-      <dt>App version</dt>
-      <dd>{{ app_version }}</dd>
-    </div>
-  </dl>
-</section>
-
-<section class="section" aria-labelledby="probes-title">
-  <div class="section-heading">
-    <h2 id="probes-title">Public pages</h2>
-    <button type="button" class="button button--ghost button--small" id="probe-all">Probe both pages</button>
+<section class="block">
+  <div class="section-head">
+    <h2 class="section-title">Public pages</h2>
+    <button type="button" class="button button--small" id="probe-all">Probe both</button>
   </div>
 
-  <div class="probe-grid">
-    <article class="card probe-card" data-probe-card data-target="{{ url_for('index') }}" data-label="Home page">
-      <div class="probe-card__head">
-        <div>
-          <p class="eyebrow">Probe</p>
-          <h3>Home page</h3>
-        </div>
-        <button type="button" class="button button--small probe-button">Probe now</button>
-      </div>
-      <p class="probe-target">Target: <code>{{ url_for('index') }}</code></p>
-      <div class="probe-result" data-probe-result aria-live="polite">
-        <p class="probe-empty">Not probed yet. Select “Probe now” to send a request.</p>
-      </div>
-    </article>
-
-    <article class="card probe-card" data-probe-card data-target="{{ url_for('notice', id=1) }}" data-label="Featured notice">
-      <div class="probe-card__head">
-        <div>
-          <p class="eyebrow">Probe</p>
-          <h3>Featured notice</h3>
-        </div>
-        <button type="button" class="button button--small probe-button">Probe now</button>
-      </div>
-      <p class="probe-target">Target: <code>{{ url_for('notice', id=1) }}</code></p>
-      <div class="probe-result" data-probe-result aria-live="polite">
-        <p class="probe-empty">Not probed yet. Select “Probe now” to send a request.</p>
-      </div>
-    </article>
+  <div class="probe" data-probe-card data-target="{{ url_for('index') }}" data-label="Home page">
+    <div class="probe-head">
+      <div><strong>Home page</strong><code class="path">{{ url_for('index') }}</code></div>
+      <button type="button" class="button button--small probe-button">Probe</button>
+    </div>
+    <div class="probe-result" data-probe-result aria-live="polite">
+      <p class="empty">Not probed yet.</p>
+    </div>
   </div>
-</section>
 
-<section class="card note-card" aria-labelledby="how-title">
-  <h2 id="how-title" class="card-title">How to read the results</h2>
-  <ul class="note-list">
-    <li><strong>HTTP status</strong> is the real status code returned by Nginx for the probe.</li>
-    <li><strong>Cache status</strong> is the <code>X-Cache-Status</code> response header: <code>MISS</code> means Flask rendered the page, <code>HIT</code> means Nginx served a stored copy, and <code>BYPASS</code> means caching was disabled for that location.</li>
-    <li><strong>Response age</strong> is calculated from the response <code>Date</code> header and <code>X-Rendered-At</code>, the time when Flask rendered the page. A cached <code>HIT</code> keeps the original render time, so the age keeps growing while the stored copy is reused.</li>
-    <li><strong>Permanent link in HTML</strong> is the canonical URL found in the returned page. It is generated by Flask from the request host.</li>
-    <li>The observer itself is never cached. Each probe counts as a normal visitor request and can fill an empty cache entry.</li>
-  </ul>
+  <div class="probe" data-probe-card data-target="{{ url_for('notice', id=1) }}" data-label="Featured notice">
+    <div class="probe-head">
+      <div><strong>Featured notice</strong><code class="path">{{ url_for('notice', id=1) }}</code></div>
+      <button type="button" class="button button--small probe-button">Probe</button>
+    </div>
+    <div class="probe-result" data-probe-result aria-live="polite">
+      <p class="empty">Not probed yet.</p>
+    </div>
+  </div>
 </section>
 {% endblock %}
 

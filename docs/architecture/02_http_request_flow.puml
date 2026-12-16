@@ -1,0 +1,49 @@
+﻿@startuml
+skinparam dpi 125
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam backgroundColor #FFFFFF
+
+title Request flow through Nginx and Flask
+
+start
+
+:Client sends a request
+(GET / or GET /notice?id=N);
+
+if (Host allowed?\nsecure mode only) then (no)
+  :Default server closes the connection
+  return 444;
+  stop
+else (yes)
+endif
+
+:Select location and build the cache key;
+
+if (Location uses the cache?) then (no: /lab, /healthz, /static/)
+  :Forward request to Flask
+  X-Cache-Status: BYPASS;
+  :Flask renders the response and its headers;
+else (yes)
+  if (Fresh entry for this key?) then (yes)
+    :Nginx serves the stored response
+    X-Cache-Status: HIT;
+  else (no)
+    :Forward request to Flask
+    X-Cache-Status: MISS;
+    :Flask renders status, HTML and headers;
+    if (Status listed in\nproxy_cache_valid?) then (yes)
+      :Nginx stores the response for the TTL;
+    else (no)
+      :Response is not stored;
+    endif
+  endif
+endif
+
+:Client receives the response
+(status, X-Cache-Status, X-Lab-Mode,
+X-Rendered-At, Cache-Control);
+
+stop
+@enduml

@@ -1,0 +1,34 @@
+﻿@startuml
+skinparam dpi 130
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+
+title Scenario A: Web Cache Poisoning (vulnerable environment)
+
+actor Attacker as atk
+participant "Nginx\n(vulnerable config)" as nginx
+participant "Flask + ProxyFix" as flask
+actor "Independent\nvisitor" as vic
+
+atk -> nginx : GET /\nX-Forwarded-Host: campus-notices.example
+note right of nginx
+  key = $scheme$host$uri
+  no entry -> MISS
+  header is forwarded unchanged
+end note
+nginx -> flask : GET /\nX-Forwarded-Host: campus-notices.example
+flask --> nginx : 200 OK\npermanent link:\nhttp://campus-notices.example/
+nginx -> nginx : store HTML under key\nhttp://127.0.0.1:8088/
+nginx --> atk : 200 OK\nX-Cache-Status: MISS
+
+vic -> nginx : GET / (no special headers)
+nginx --> vic : 200 OK, X-Cache-Status: HIT\npermanent link:\nhttp://campus-notices.example/
+note over vic
+  The visitor gets the page that was
+  rendered during the attacker's request.
+  X-Rendered-At is the attacker's render time.
+end note
+@enduml

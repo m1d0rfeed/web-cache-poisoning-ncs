@@ -1,0 +1,55 @@
+Mode: {"cache_ttl_seconds":300,"mode":"secure","status":"ok","time":"2026-12-15T22:06:25+00:00","version":"1.0.0"}
+
+--- Scenario A attempt: X-Forwarded-Host: campus-notices.example
+HTTP/1.1 200 OK
+X-Rendered-At: 2026-12-15 22:06:26 UTC
+Cache-Control: public, max-age=300
+X-Cache-Status: MISS
+X-Lab-Mode: secure
+permanent link: http://127.0.0.1:8088/
+
+--- Independent visitor
+HTTP/1.1 200 OK
+X-Rendered-At: 2026-12-15 22:06:26 UTC
+Cache-Control: public, max-age=300
+X-Cache-Status: HIT
+X-Lab-Mode: secure
+permanent link: http://127.0.0.1:8088/
+
+--- Forged Host: campus-notices.example
+curl: (52) Empty reply from server
+curl exit code: 52
+
+--- Scenario B attempt: /notice?id=999 twice
+HTTP/1.1 404 NOT FOUND
+Cache-Control: no-store
+X-Cache-Status: MISS
+X-Lab-Mode: secure
+
+HTTP/1.1 404 NOT FOUND
+Cache-Control: no-store
+X-Cache-Status: MISS
+X-Lab-Mode: secure
+
+--- Valid notice /notice?id=1 twice
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=300
+X-Cache-Status: MISS
+X-Lab-Mode: secure
+heading: Library extended hours during the exam period
+
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=300
+X-Cache-Status: HIT
+X-Lab-Mode: secure
+heading: Library extended hours during the exam period
+
+--- Distinct notice /notice?id=2
+HTTP/1.1 200 OK
+X-Cache-Status: MISS
+heading: Scheduled Wi-Fi maintenance in the Main Building
+
+--- Observer / health / static headers
+/lab                   HTTP/1.1 200 OK Cache-Control: no-store X-Cache-Status: BYPASS X-Lab-Mode: secure 
+/healthz               HTTP/1.1 200 OK Cache-Control: no-store X-Cache-Status: BYPASS X-Lab-Mode: secure 
+/static/css/style.css  HTTP/1.1 200 OK Cache-Control: public, max-age=3600 X-Cache-Status: BYPASS X-Lab-Mode: secure 

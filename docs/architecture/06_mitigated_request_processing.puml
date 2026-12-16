@@ -1,0 +1,43 @@
+﻿@startuml
+skinparam dpi 130
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+
+title Secure request processing (mitigated flow)
+
+actor "Attacker or\nvisitor" as c
+participant "Nginx\n(secure config)" as nginx
+participant "Flask\n(secure mode)" as flask
+
+c -> nginx : request with Host and\noptional X-Forwarded-Host
+
+alt unknown Host header
+  nginx --> c : connection closed (return 444)
+else allowed Host (127.0.0.1 or localhost)
+  note right of nginx
+    X-Forwarded-Host is replaced
+    with the validated $http_host
+  end note
+  note right of nginx
+    cache key =
+    $scheme$host$uri$is_args$args
+  end note
+
+  alt fresh cached 200 response exists
+    nginx --> c : 200 OK, X-Cache-Status: HIT\n(legitimate cached page)
+  else no cached entry
+    nginx -> flask : validated request\n(no ProxyFix trust, host allowlist)
+    alt successful response (200)
+      flask --> nginx : 200 OK\nCache-Control: public, max-age=300
+      nginx -> nginx : store under the key with query string\n(only 200 responses are cached)
+      nginx --> c : 200 OK, X-Cache-Status: MISS
+    else error response (400 or 404)
+      flask --> nginx : 400 / 404\nCache-Control: no-store
+      nginx --> c : error, X-Cache-Status: MISS\n(the error is never stored)
+    end
+  end
+end
+@enduml

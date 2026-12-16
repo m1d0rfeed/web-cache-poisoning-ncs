@@ -1,0 +1,51 @@
+$ python3 -m pytest tests/test_security_regression.py tests/test_live_lab.py -v -rs --tb=short
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/kali/web-cache-poisoning-ncs
+plugins: anyio-4.12.1, typeguard-4.4.4
+collecting ... collected 27 items
+
+tests/test_security_regression.py::test_secure_unit_forwarded_host_is_ignored PASSED [  3%]
+tests/test_security_regression.py::test_secure_unit_untrusted_host_is_rejected PASSED [  7%]
+tests/test_security_regression.py::test_secure_unit_error_response_is_no_store PASSED [ 11%]
+tests/test_security_regression.py::test_secure_unit_public_page_remains_cacheable PASSED [ 14%]
+tests/test_security_regression.py::test_secure_unit_observer_page_is_no_store PASSED [ 18%]
+tests/test_security_regression.py::test_secure_live_forwarded_host_does_not_poison_cache SKIPPED [ 22%]
+tests/test_security_regression.py::test_secure_live_unknown_host_is_rejected_before_cache SKIPPED [ 25%]
+tests/test_security_regression.py::test_secure_live_cache_key_keeps_query_strings_separate SKIPPED [ 29%]
+tests/test_security_regression.py::test_secure_live_error_responses_are_never_cached SKIPPED [ 33%]
+tests/test_security_regression.py::test_secure_live_legitimate_caching_still_works SKIPPED [ 37%]
+tests/test_security_regression.py::test_secure_live_observer_and_health_bypass_cache SKIPPED [ 40%]
+tests/test_live_lab.py::test_containers_are_running_and_healthy PASSED   [ 44%]
+tests/test_live_lab.py::test_nginx_is_published_on_loopback_only PASSED  [ 48%]
+tests/test_live_lab.py::test_health_endpoint_reports_lab_configuration PASSED [ 51%]
+tests/test_live_lab.py::test_public_pages_are_available PASSED           [ 55%]
+tests/test_live_lab.py::test_observer_page_is_available_and_uncached PASSED [ 59%]
+tests/test_live_lab.py::test_security_headers_on_public_page PASSED      [ 62%]
+tests/test_live_lab.py::test_home_page_normal_cache_lifecycle PASSED     [ 66%]
+tests/test_live_lab.py::test_notice_page_normal_cache_lifecycle PASSED   [ 70%]
+tests/test_live_lab.py::test_cache_reset_makes_the_cache_cold_again PASSED [ 74%]
+tests/test_live_lab.py::test_vulnerable_web_cache_poisoning PASSED       [ 77%]
+tests/test_live_lab.py::test_vulnerable_cache_poisoned_dos PASSED        [ 81%]
+tests/test_live_lab.py::test_vulnerable_cached_error_expires_after_ttl SKIPPED [ 85%]
+tests/test_live_lab.py::test_secure_web_cache_poisoning_is_prevented SKIPPED [ 88%]
+tests/test_live_lab.py::test_secure_unknown_host_is_rejected SKIPPED     [ 92%]
+tests/test_live_lab.py::test_secure_cache_poisoned_dos_is_prevented SKIPPED [ 96%]
+tests/test_live_lab.py::test_secure_legitimate_caching_is_preserved SKIPPED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_security_regression.py:96: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:114: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:136: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:152: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:169: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:190: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_live_lab.py:315: cache TTL is 300s; run ./scripts/run-expiry-test.sh to verify expiration with a short TTL
+SKIPPED [1] tests/test_live_lab.py:338: test requires the secure environment (current: vulnerable)
+SKIPPED [1] tests/test_live_lab.py:358: test requires the secure environment (current: vulnerable)
+SKIPPED [1] tests/test_live_lab.py:378: test requires the secure environment (current: vulnerable)
+SKIPPED [1] tests/test_live_lab.py:399: test requires the secure environment (current: vulnerable)
+======================= 16 passed, 11 skipped in 18.41s ========================
+
+EXIT_CODE=0

@@ -2,22 +2,24 @@
 {% block title %}{{ code }} · {{ title }} · Campus Notice Board{% endblock %}
 
 {% block content %}
-<section class="card error-card">
-  <p class="eyebrow">HTTP {{ code }}</p>
-  <h1>{{ title }}</h1>
+<article class="notice">
+  <p class="code-label">HTTP {{ code }}</p>
+  <h1 class="page-title">{{ title }}</h1>
   <p class="lead">{{ message }}</p>
 
-  <dl class="kv kv--compact">
-    <div>
-      <dt>Requested page</dt>
-      <dd><code id="request-url">{{ requested_url }}</code></dd>
-    </div>
-    <div>
-      <dt>Rendered at</dt>
-      <dd><time id="rendered-at">{{ rendered_at }}</time></dd>
-    </div>
-  </dl>
+  <table class="data">
+    <tbody>
+      <tr>
+        <th>Requested page</th>
+        <td><code id="request-url">{{ requested_url }}</code></td>
+      </tr>
+      <tr>
+        <th>Rendered at</th>
+        <td><time id="rendered-at">{{ rendered_at }}</time></td>
+      </tr>
+    </tbody>
+  </table>
 
-  <a class="button" href="{{ url_for('index') }}">Return to the notice board</a>
-</section>
+  <p class="back"><a href="{{ url_for('index') }}">Back to notice board</a></p>
+</article>
 {% endblock %}
