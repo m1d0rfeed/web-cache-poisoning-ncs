@@ -1,0 +1,42 @@
+﻿@startuml
+skinparam dpi 130
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+
+title Scenario B: Cache-Poisoned Denial of Service (vulnerable environment)
+
+actor Attacker as atk
+participant "Nginx cache\nkey = $scheme$host$uri" as nginx
+participant Flask as flask
+actor "Legitimate\nvisitor" as vic
+
+note over nginx
+  The cache entry is empty
+  (after a reset or TTL expiry).
+end note
+
+atk -> nginx : GET /notice?id=999
+note right of nginx
+  query string is not in the key
+  key = http://127.0.0.1:8088/notice
+  no entry -> MISS
+end note
+nginx -> flask : GET /notice?id=999
+flask --> nginx : 404 Not Found\n"Notice #999 does not exist..."\n(no Cache-Control header)
+nginx -> nginx : proxy_cache_valid 404\nstore the error under key /notice\nfor 300 seconds
+nginx --> atk : 404 Not Found\nX-Cache-Status: MISS
+
+vic -> nginx : GET /notice?id=1
+note right of nginx
+  same key /notice -> HIT
+end note
+nginx --> vic : 404 Not Found\nX-Cache-Status: HIT\n"Notice #999 does not exist..."
+note over vic
+  The valid notice is unavailable
+  for the whole TTL. One request
+  was enough to poison the cache.
+end note
+@enduml
