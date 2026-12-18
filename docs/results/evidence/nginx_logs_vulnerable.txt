@@ -1,0 +1,12 @@
+=== Scenario A: attacker (X-Forwarded-Host) then independent visitor ===
+2026-12-15T22:06:54+00:00 172.19.0.1 "GET / HTTP/1.1" 200 cache=MISS bytes=4326 rt=0.015 host="127.0.0.1" xfh="campus-notices.example" xff="-" ua="attacker-curl"
+2026-12-15T22:06:54+00:00 172.19.0.1 "GET / HTTP/1.1" 200 cache=HIT bytes=4326 rt=0.000 host="127.0.0.1" xfh="-" xff="-" ua="independent-visitor"
+
+=== Scenario B: attacker (?id=999) then independent visitor (?id=1) ===
+2026-12-15T22:06:56+00:00 172.19.0.1 "GET /notice?id=999 HTTP/1.1" 404 cache=MISS bytes=2069 rt=0.005 host="127.0.0.1" xfh="-" xff="-" ua="attacker-curl"
+2026-12-15T22:06:56+00:00 172.19.0.1 "GET /notice?id=1 HTTP/1.1" 404 cache=HIT bytes=2069 rt=0.000 host="127.0.0.1" xfh="-" xff="-" ua="independent-visitor"
+
+=== Container status (after health check interval) ===
+NAME                              SERVICE   STATUS                    PORTS
+web-cache-poisoning-ncs-app-1     app       Up 17 seconds (healthy)   5000/tcp
+web-cache-poisoning-ncs-nginx-1   nginx     Up 7 seconds (healthy)    80/tcp, 127.0.0.1:8088->8080/tcp
