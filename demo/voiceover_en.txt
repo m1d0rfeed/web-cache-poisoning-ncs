@@ -1,0 +1,99 @@
+WEB CACHE POISONING: DENIAL OF SERVICE ATTACK AND MITIGATION
+Voiceover script for demo.mp4 — recorded silent video: 6:09 (369 s), 1920x1080, 25 fps
+Speak at a calm, even pace. Every timestamp refers to the video timeline; the last scene holds on the outro until 06:09.
+
+[00:00]
+Hello. This is our Network and Cyber Security group project: Web Cache
+Poisoning — Denial of Service Attack and Mitigation. Our team is Diana
+Kalugina, Ilvina Akhmetzianova, Sofia Pariiskaia and Sergey Lashmanov.
+Today we will show two different cache attacks working in a local Docker
+laboratory, explain why they happen, change the configuration, and prove
+that both attacks stop while normal caching still works.
+
+[00:20]
+This is the system architecture. Local clients connect only to Nginx on the
+loopback address 127.0.0.1:8088. Nginx is a caching reverse proxy. It talks
+to our Flask application, the Campus Notice Board, over an internal Docker
+network. The Flask port is not published to the host. The cache lives in
+memory inside the Nginx container. The application can run in two modes:
+vulnerable and secure. Both use the same code and the same URLs. Only the
+Nginx configuration and a few security settings change.
+
+[00:50]
+Let us deploy the vulnerable environment. The deploy script builds and
+starts two containers and waits until both are healthy. Here we see that
+the Flask service is internal on port 5000, while Nginx is published only
+on 127.0.0.1:8088. The health endpoint reports that the laboratory is in
+vulnerable mode. So the whole laboratory is isolated on this Kali virtual
+machine and does not touch any external service.
+
+[01:20]
+Before we attack anything, let us look at normal behaviour. This is the
+public notice board. Every page shows a permanent link and the time when
+Flask rendered it. The lab observer page is never cached. When we probe
+the home page, the first request is a cache miss, and the second is a cache
+hit served by Nginx without contacting Flask. We can see the same thing
+with curl: the first request is a miss, the second is a hit with the same
+render time. That is the legitimate caching we want to keep.
+
+[01:50]
+Now Scenario A: Web Cache Poisoning. The vulnerable Nginx configuration
+forwards the client header X-Forwarded-Host to Flask, and the cache key
+does not include that header. Flask trusts the forwarded host and uses it
+to build the permanent link. We clear the cache, then the attacker sends
+one request with the header set to campus-notices.example. This is a
+harmless reserved example domain. The response is a cache miss, and the
+permanent link now points to campus-notices.example. The next request is
+an independent visitor with no special headers. Nginx returns a cache hit.
+The visitor receives the same modified link and the same render time as
+the attacker's request. Flask was not contacted. One request changed the
+cached page for everyone. The impact is on content integrity. In a real
+application this could redirect users to a phishing site.
+
+[02:40]
+Scenario B is cache-poisoned denial of service. Here the vulnerable cache
+key ignores the query string, and 404 responses are cached. First, the
+valid notice with id 1 works: 200 miss, then 200 hit. We clear the cache.
+Now the attacker sends one request for a notice that does not exist, id
+999. Flask returns a 404 page, and Nginx stores that error under the same
+key as the valid notice. When a legitimate visitor asks for notice id 1,
+Nginx returns the cached 404. The page says notice 999 does not exist, and
+the error stays for later visitors. This is not web cache poisoning for
+malicious content, and it is not a volumetric attack. One request makes a
+valid page unavailable for everyone. After a controlled cache reset, the
+valid notice returns. Without a reset, it recovers when the cache expires.
+
+[03:30]
+Now the mitigation. These are the actual configuration changes. First, the
+secure configuration adds a default server that closes any unknown Host
+header with status 444. Second, Nginx no longer forwards the client's
+X-Forwarded-Host. It overwrites the header with the validated host. Third,
+the cache key now includes the query string. Fourth, only successful 200
+responses are cached; the 404 rule is removed. In Flask secure mode, the
+application no longer trusts forwarded headers, checks the host itself,
+and marks error responses with Cache-Control no-store. We did not disable
+caching. We fixed the root causes. Let us switch to the secure environment.
+
+[04:30]
+Now we repeat exactly the same attacks. First, the X-Forwarded-Host
+request. The response is still a cache miss, but the permanent link stays
+on 127.0.0.1:8088. The visitor gets a cache hit with the legitimate link.
+Next, we send a forged Host header. Nginx closes the connection with no
+response, so the cache is not affected. For Scenario B, we send the
+invalid notice id 999 twice. Both responses are 404 cache misses with
+Cache-Control no-store. Nothing is cached. The valid notice returns 200
+on the first request and a legitimate cache hit on the second. In the
+observer, both probes are legitimate and both are served from cache. We
+also verified the poisoning request in Burp Suite Repeater. So both
+attacks fail, and legitimate caching still works.
+
+[05:30]
+Finally, the automated tests. The complete run deploys both environments
+and executes the unit and integration tests. In the secure environment,
+47 tests pass and 3 vulnerable-only tests are skipped by design. The
+vulnerable run passed 16 tests, and a separate short TTL test proved that
+a cached error expires automatically. To conclude: web cache poisoning
+and cache-poisoned denial of service are different problems. One damages
+content integrity, the other availability. Both were demonstrated with
+real requests, both were fixed at the root cause, and both fixes were
+verified without sacrificing the cache. Thank you for watching.
