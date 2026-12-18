@@ -1,7 +1,18 @@
 # Personal README — Diana Kalugina
 
 **Work package 01 — Infrastructure and Application Development**
-**Suggested Git branch:** `feature/01-infrastructure-diana`
+**Git branch:** `feature/01-infrastructure-diana` (completed and pushed to GitHub)
+
+- Repository: <https://github.com/m1d0rfeed/web-cache-poisoning-ncs>
+- Branch: <https://github.com/m1d0rfeed/web-cache-poisoning-ncs/tree/feature/01-infrastructure-diana>
+- Compare with `main`: <https://github.com/m1d0rfeed/web-cache-poisoning-ncs/compare/main...feature/01-infrastructure-diana>
+- Commits (oldest → newest):
+  1. `ce8a06d` — feat(app): add Flask Campus Notice Board and laboratory observer page — <https://github.com/m1d0rfeed/web-cache-poisoning-ncs/commit/ce8a06d6aa77deaf8d7dde131af632b806fc5338>
+  2. `aaa3afd` — feat(infra): add Docker image, isolated Compose lab and lifecycle scripts — <https://github.com/m1d0rfeed/web-cache-poisoning-ncs/commit/aaa3afd31527d0de663f123304e21db9710bd545>
+  3. `97332fe` — feat(nginx): add vulnerable caching reverse proxy configuration — <https://github.com/m1d0rfeed/web-cache-poisoning-ncs/commit/97332fe979b4dfcaa1eedaae5310d8a85d8e610a>
+  4. `364f9ad` — docs(architecture): add architecture documentation and diagrams — <https://github.com/m1d0rfeed/web-cache-poisoning-ncs/commit/364f9adc0a74817bf25528ac363b2547ea5f4cef>
+  5. `b7a7e08` — docs: add README and personal README for work package 01 — <https://github.com/m1d0rfeed/web-cache-poisoning-ncs/commit/b7a7e08866b6eb88fd6060f02c7c2983772e8218>
+- Git identity used for these commits: `Diana Kalugina <132262468+m1d0rfeed@users.noreply.github.com>` (repository-local configuration; no global Git configuration was changed and no credentials are stored in the repository).
 
 ## 1. Assigned responsibilities
 
@@ -19,7 +30,7 @@
 |---|---|
 | `app/app.py` | Flask application: routes `/`, `/notice`, `/lab`, `/healthz`; `LAB_MODE` handling; caching and security headers; error pages. |
 | `app/templates/base.html`, `index.html`, `notice.html`, `error.html`, `lab.html` | Server-rendered UI and the laboratory observer page. |
-| `app/static/css/style.css` | Dependency-free responsive stylesheet (neutral palette, serif headings, cards, status pills). |
+| `app/static/css/style.css` | Dependency-free responsive dark stylesheet (near-black background, sans-serif typography, compact tables, one muted accent colour, state colours only for results). |
 | `app/static/js/lab.js` | Sends real probe requests from the observer page and renders real status, headers and extracted content. |
 | `Dockerfile`, `.dockerignore` | Python 3.13-slim image, unprivileged `app` user, Gunicorn, health check. |
 | `docker-compose.yml` | Two services (`app`, `nginx`), pinned Nginx digest, loopback port `127.0.0.1:8088:8080`, tmpfs cache, internal `lab` network + `edge` network, health checks, log rotation. |
@@ -28,7 +39,7 @@
 | `scripts/deploy.sh`, `stop.sh`, `reset-cache.sh`, `switch-env.sh`, `healthcheck.sh` | Lifecycle scripts. |
 | `tests/helpers.py`, `tests/test_app_unit.py` | Shared test helpers and 23 application unit tests. |
 | `Makefile` | Shortcuts for all common tasks. |
-| `docs/architecture/ARCHITECTURE.md`, `01_system_architecture.png`, `02_http_request_flow.png`, `03_normal_caching.png`, `render_diagrams.py` | Architecture documentation, diagrams and their reproducible renderer. |
+| `docs/architecture/ARCHITECTURE.md`, `01_system_architecture.puml/.png`, `02_http_request_flow.puml/.png`, `03_normal_caching.puml/.png`, `render_diagrams.sh` | Architecture documentation, PlantUML diagram sources and the render script. |
 | `README.md` | Setup and usage documentation for the infrastructure. |
 
 ## 3. Implementation explanation

@@ -1,0 +1,39 @@
+﻿@startuml
+skinparam dpi 130
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+
+title Normal caching in the laboratory: MISS then HIT
+
+actor "Visitor 1" as v1
+participant "Nginx cache\n(campus_cache)" as nginx
+participant "Flask\n(Gunicorn)" as flask
+actor "Visitor 2" as v2
+
+v1 -> nginx : GET /
+activate nginx
+note right of nginx
+  key = http://127.0.0.1:8088/
+  no entry -> MISS
+end note
+nginx -> flask : GET / (MISS)
+activate flask
+flask --> nginx : 200 OK\nCache-Control: public, max-age=300\nX-Rendered-At: t0
+deactivate flask
+nginx -> nginx : store response (TTL 300 s)
+nginx --> v1 : 200 OK\nX-Cache-Status: MISS
+deactivate nginx
+
+v2 -> nginx : GET / (same URL)
+activate nginx
+note right of nginx
+  same key, entry is fresh -> HIT
+end note
+nginx --> v2 : 200 OK, X-Cache-Status: HIT\nX-Rendered-At: t0 (unchanged)\nDate: t1 (later)
+deactivate nginx
+
+note over flask : Flask is not contacted on a HIT
+@enduml

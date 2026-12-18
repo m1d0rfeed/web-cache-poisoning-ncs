@@ -103,7 +103,7 @@ the cache (`X-Cache-Status: BYPASS`).
 ├── nginx/vulnerable/        vulnerable Nginx template
 ├── scripts/                 deploy, stop, reset-cache, switch-env, healthcheck
 ├── tests/                   helpers.py, test_app_unit.py (23 tests)
-├── docs/architecture/       ARCHITECTURE.md, diagrams 01–03, renderer
+├── docs/architecture/       ARCHITECTURE.md, PlantUML sources + PNGs 01–03, render_diagrams.sh
 ├── docs/team/               personal README for work package 01
 ├── Dockerfile, docker-compose.yml, requirements.txt, Makefile
 └── README.md

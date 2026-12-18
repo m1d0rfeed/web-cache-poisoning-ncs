@@ -1,0 +1,44 @@
+﻿@startuml
+skinparam dpi 130
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam backgroundColor #FFFFFF
+skinparam nodesep 25
+skinparam ranksep 35
+
+title System architecture of the laboratory
+
+actor "Local client\n(browser, curl)" as client
+actor "Burp Suite\n(manual check)" as burp
+
+rectangle "Kali Linux VM (isolated)" as host {
+  rectangle "Docker Compose project: web-cache-poisoning-ncs" as compose {
+    rectangle "nginx container (127.0.0.1:8088 -> 8080)" as nginx {
+      component "Nginx reverse proxy\nserver blocks, locations" as proxy
+      database "proxy_cache\n(tmpfs, 64 MB)" as cache
+      component "access log\ncache=, xfh=" as log
+    }
+    rectangle "app container (Flask + Gunicorn :5000, not published)" as app {
+      component "Campus Notice Board\n/ and /notice?id=N" as pages
+      component "Lab observer /lab\n(BYPASS, no-store)" as observer
+      component "Health /healthz" as health
+      component "LAB_MODE\nvulnerable | secure" as mode
+    }
+  }
+}
+
+client --> proxy : HTTP
+burp --> proxy : HTTP via\n127.0.0.1:8080
+proxy --> cache : lookup / store
+proxy --> pages : lab network
+proxy --> observer
+proxy --> health
+pages --> mode
+
+note bottom of app
+  Internal Docker network "lab":
+  no route to external networks.
+end note
+@enduml

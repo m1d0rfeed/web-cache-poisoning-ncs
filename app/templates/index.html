@@ -1,64 +1,56 @@
 {% extends "base.html" %}
-{% block title %}Campus Notice Board · Innopolis University{% endblock %}
+{% block title %}Campus Notice Board{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <p class="eyebrow">Student notices · Winter 2026</p>
-  <h1>Campus Notice Board</h1>
-  <p class="lead">Official announcements for students and staff. This notice board runs inside an isolated laboratory environment, so its caching behaviour can be observed safely.</p>
+<h1 class="page-title">Campus Notice Board</h1>
+<p class="page-sub">Student and campus announcements.</p>
+
+<section class="block">
+  <div class="row-meta">
+    <span>{{ featured.category }}</span>
+    <span>{{ featured.ref }}</span>
+    <span>{{ featured.date }}</span>
+  </div>
+  <h2 class="notice-title"><a href="{{ url_for('notice', id=featured.id) }}">{{ featured.title }}</a></h2>
+  <p class="lead">{{ featured.summary }}</p>
+  <a class="link" href="{{ url_for('notice', id=featured.id) }}">Read notice</a>
 </section>
 
-<div class="home-grid">
-  <article class="card notice-featured">
-    <div class="notice-meta">
-      <span class="tag">{{ featured.category }}</span>
-      <span class="ref">{{ featured.ref }}</span>
-      <span class="dot" aria-hidden="true">·</span>
-      <time>{{ featured.date }}</time>
-    </div>
-    <h2>{{ featured.title }}</h2>
-    <p>{{ featured.summary }}</p>
-    <a class="button" href="{{ url_for('notice', id=featured.id) }}">Read the full notice <span aria-hidden="true">→</span></a>
-  </article>
+<section class="block">
+  <h2 class="section-title">Page delivery</h2>
+  <table class="data">
+    <tbody>
+      <tr>
+        <th>Permanent link</th>
+        <td><code id="canonical-link">{{ canonical_url }}</code></td>
+      </tr>
+      <tr>
+        <th>Rendered at</th>
+        <td><time id="rendered-at">{{ rendered_at }}</time></td>
+      </tr>
+      <tr>
+        <th>Cache policy</th>
+        <td>public, max-age={{ cache_ttl_seconds }}s</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
 
-  <aside class="card delivery-card" aria-labelledby="delivery-title">
-    <h2 id="delivery-title" class="card-title">Page delivery</h2>
-    <dl class="kv">
-      <div>
-        <dt>Permanent link</dt>
-        <dd><code id="canonical-link">{{ canonical_url }}</code></dd>
-      </div>
-      <div>
-        <dt>Rendered at</dt>
-        <dd><time id="rendered-at">{{ rendered_at }}</time></dd>
-      </div>
-      <div>
-        <dt>Cache policy</dt>
-        <dd>public, max-age={{ cache_ttl_seconds }}s</dd>
-      </div>
-    </dl>
-    <p class="fine-print">These values are produced by the Flask application and are stored with the page when Nginx caches it.</p>
-  </aside>
-</div>
-
-<section class="section" aria-labelledby="more-title">
-  <div class="section-heading">
-    <h2 id="more-title">More notices</h2>
-    <span class="section-note">{{ more_notices|length }} announcements</span>
-  </div>
-  <div class="notice-list">
-    {% for item in more_notices %}
-    <article class="card notice-item">
-      <div class="notice-meta">
-        <span class="tag">{{ item.category }}</span>
-        <span class="ref">{{ item.ref }}</span>
-        <span class="dot" aria-hidden="true">·</span>
-        <time>{{ item.date }}</time>
-      </div>
-      <h3>{{ item.title }}</h3>
-      <p>{{ item.summary }}</p>
-    </article>
-    {% endfor %}
-  </div>
+<section class="block">
+  <h2 class="section-title">More notices</h2>
+  <table class="data notices">
+    <thead>
+      <tr><th>Date</th><th>Category</th><th>Notice</th></tr>
+    </thead>
+    <tbody>
+      {% for item in more_notices %}
+      <tr>
+        <td class="meta-cell">{{ item.date }}</td>
+        <td class="meta-cell">{{ item.category }}</td>
+        <td><strong>{{ item.title }}</strong><br><span class="muted">{{ item.summary }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </section>
 {% endblock %}

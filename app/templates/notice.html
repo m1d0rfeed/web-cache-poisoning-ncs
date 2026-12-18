@@ -2,52 +2,48 @@
 {% block title %}{{ notice.title }} · Campus Notice Board{% endblock %}
 
 {% block content %}
-<nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="{{ url_for('index') }}">Notice board</a>
-  <span aria-hidden="true">/</span>
-  <span>{{ notice.ref }}</span>
-</nav>
+<p class="back"><a href="{{ url_for('index') }}">Back to notice board</a></p>
 
-<article class="card notice-article">
-  <div class="notice-meta">
-    <span class="tag">{{ notice.category }}</span>
-    <span class="ref">{{ notice.ref }}</span>
-    <span class="dot" aria-hidden="true">·</span>
-    <time>{{ notice.date }}</time>
+<article class="notice">
+  <div class="row-meta">
+    <span>{{ notice.category }}</span>
+    <span>{{ notice.ref }}</span>
+    <span>{{ notice.date }}</span>
   </div>
-  <h1>{{ notice.title }}</h1>
+  <h1 class="page-title">{{ notice.title }}</h1>
   <p class="lead">{{ notice.summary }}</p>
-
   <div class="prose">
     {% for paragraph in notice.body %}
     <p>{{ paragraph }}</p>
     {% endfor %}
   </div>
-
-  <div class="notice-info">
-    <h2 class="card-title">Notice information</h2>
-    <dl class="kv">
-      <div>
-        <dt>Permanent link</dt>
-        <dd><code id="canonical-link">{{ canonical_url }}</code></dd>
-      </div>
-      <div>
-        <dt>Reference</dt>
-        <dd>{{ notice.ref }}</dd>
-      </div>
-      <div>
-        <dt>Published</dt>
-        <dd>{{ notice.date }}</dd>
-      </div>
-      <div>
-        <dt>Rendered at</dt>
-        <dd><time id="rendered-at">{{ rendered_at }}</time></dd>
-      </div>
-      <div>
-        <dt>Cache policy</dt>
-        <dd>public, max-age={{ cache_ttl_seconds }}s</dd>
-      </div>
-    </dl>
-  </div>
 </article>
+
+<section class="block">
+  <h2 class="section-title">Notice information</h2>
+  <table class="data">
+    <tbody>
+      <tr>
+        <th>Permanent link</th>
+        <td><code id="canonical-link">{{ canonical_url }}</code></td>
+      </tr>
+      <tr>
+        <th>Reference</th>
+        <td>{{ notice.ref }}</td>
+      </tr>
+      <tr>
+        <th>Published</th>
+        <td>{{ notice.date }}</td>
+      </tr>
+      <tr>
+        <th>Rendered at</th>
+        <td><time id="rendered-at">{{ rendered_at }}</time></td>
+      </tr>
+      <tr>
+        <th>Cache policy</th>
+        <td>public, max-age={{ cache_ttl_seconds }}s</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
 {% endblock %}
