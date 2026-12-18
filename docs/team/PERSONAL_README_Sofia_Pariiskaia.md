@@ -209,3 +209,5 @@ reflected into cached content. For a real application we recommend a general
 rule: every input that changes a cacheable response must be either in the key
 or removed at the edge, and the cache policy should only allow explicitly
 reviewed status codes.
+
+Final verification (16 December 2026): reviewed the integrated mitigation configuration, security tests, and report sections 13, 14, and 15 at commit 8bc59bd.
