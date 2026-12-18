@@ -1,0 +1,424 @@
+/* Print stylesheet for the Web Cache Poisoning report (Obsidian PDF export). */
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 40px 34px 46px;
+  border-top: 6px solid #1f4a43;
+  background: #fffdf9;
+}
+
+.cover-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #1f4a43;
+  margin-bottom: 22px;
+}
+
+h1.cover-title {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: #161a18;
+  margin: 0 0 18px 0;
+  border: none;
+  padding: 0;
+}
+
+.cover-sub {
+  font-size: 17px;
+  line-height: 1.5;
+  color: #5f665f;
+  max-width: 620px;
+  margin: 0 0 30px 0;
+}
+
+.cover-rule {
+  width: 72px;
+  height: 4px;
+  background: #1f4a43;
+  margin: 0 0 28px 0;
+}
+
+.cover-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7a817b;
+  margin-bottom: 7px;
+}
+
+.cover-team {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #1b1f1c;
+  margin-bottom: 22px;
+}
+
+.cover-date {
+  font-size: 13px;
+  color: #5f665f;
+  margin-bottom: 4px;
+}
+
+.cover-repo {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  color: #1f4a43;
+}
+
+.toc {
+  border: 0.6pt solid #d5dbe0;
+  border-radius: 4px;
+  background: #f7f9fa;
+  padding: 10px 14px 8px 14px;
+  margin: 2px 0 14px 0;
+}
+
+.toc-title {
+  font-size: 12pt;
+  font-weight: 700;
+  color: #161a18;
+  margin-bottom: 4px;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 18px;
+  columns: 2;
+  column-gap: 28px;
+}
+
+.toc li {
+  font-size: 9pt;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0;
+  break-inside: avoid;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm 15mm 14mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  body, .markdown-preview-view, .markdown-rendered {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 9.7pt !important;
+    line-height: 1.4 !important;
+    color: #1b1f1c !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .markdown-preview-view,
+  .markdown-preview-sizer,
+  .markdown-preview-section,
+  .markdown-rendered {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .markdown-preview-section > div {
+    max-width: none !important;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    color: #111827 !important;
+    border: none !important;
+    padding: 0 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  h2 {
+    font-size: 14.5pt !important;
+    line-height: 1.2 !important;
+    margin: 14pt 0 6pt 0 !important;
+    padding-bottom: 2pt !important;
+    border-bottom: 0.6pt solid #d0d7de !important;
+    font-weight: 700 !important;
+  }
+
+  h3 {
+    font-size: 11.4pt !important;
+    line-height: 1.25 !important;
+    margin: 10pt 0 4pt 0 !important;
+    font-weight: 700 !important;
+  }
+
+  p {
+    margin: 4pt 0 5pt 0 !important;
+    orphans: 2;
+    widows: 2;
+  }
+
+  strong {
+    font-weight: 700 !important;
+    color: #111827 !important;
+  }
+
+  ul, ol {
+    margin: 4pt 0 6pt 0 !important;
+    padding-left: 17pt !important;
+  }
+
+  li {
+    margin: 1.8pt 0 !important;
+    line-height: 1.38 !important;
+  }
+
+  li > p {
+    margin: 1pt 0 !important;
+  }
+
+  a {
+    color: #1a4f73 !important;
+    text-decoration: none !important;
+    overflow-wrap: break-word !important;
+  }
+
+  code {
+    font-family: Consolas, "Courier New", monospace !important;
+    font-size: 8.2pt !important;
+    background: #f2f4f6 !important;
+    border-radius: 2px !important;
+    padding: 0 1.5pt !important;
+    color: #24292f !important;
+    overflow-wrap: break-word !important;
+  }
+
+  pre {
+    background: #f6f8fa !important;
+    border: 0.5pt solid #d8dee4 !important;
+    border-left: 2.5pt solid #57606a !important;
+    border-radius: 2pt !important;
+    padding: 5pt 7pt !important;
+    margin: 6pt 0 8pt 0 !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  pre code {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 7.6pt !important;
+    line-height: 1.3 !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: break-word !important;
+    color: #24292f !important;
+  }
+
+  table {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+    font-size: 8.1pt !important;
+    line-height: 1.28 !important;
+    margin: 5pt 0 7pt 0 !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  th, td {
+    box-sizing: border-box !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    hyphens: none !important;
+    min-width: 0 !important;
+    padding: 3pt 4pt !important;
+    border: 0.5pt solid #b8c0c8 !important;
+    vertical-align: top !important;
+    height: auto !important;
+    color: #1b1f1c !important;
+    background: transparent !important;
+  }
+
+  th {
+    background: #edf1f4 !important;
+    font-weight: 700 !important;
+    text-align: left !important;
+  }
+
+  td code, th code {
+    font-size: 7.4pt !important;
+    background: #eff2f4 !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .table-wrapper, .markdown-rendered .table-wrapper {
+    overflow: visible !important;
+    max-width: 100% !important;
+  }
+
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+    display: block !important;
+    margin: 6pt auto 2pt auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .internal-embed.image-embed {
+    display: block !important;
+    text-align: center !important;
+    margin: 6pt 0 1pt 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .image-embed img {
+    display: inline-block !important;
+    margin: 0 auto !important;
+  }
+
+  p:has(> em:only-child),
+  p:has(> em:only-child) em {
+    display: block !important;
+    text-align: center !important;
+    font-style: italic !important;
+    font-size: 8.2pt !important;
+    color: #59636e !important;
+    margin: 1pt 0 8pt 0 !important;
+    line-height: 1.25 !important;
+    break-before: avoid !important;
+    page-break-before: avoid !important;
+  }
+
+  .cover {
+    min-height: 250mm !important;
+    padding: 0 10mm 14mm 10mm !important;
+    margin: 0 !important;
+    border-top: 6pt solid #1f4a43 !important;
+    justify-content: center !important;
+    background: #fffdf9 !important;
+    break-inside: avoid !important;
+  }
+
+  h1.cover-title {
+    font-size: 30pt !important;
+    line-height: 1.14 !important;
+    margin: 0 0 14pt 0 !important;
+    max-width: 160mm !important;
+  }
+
+  .cover-kicker {
+    font-size: 9pt !important;
+    margin-bottom: 16pt !important;
+  }
+
+  .cover-sub {
+    font-size: 12pt !important;
+    line-height: 1.45 !important;
+    margin-bottom: 24pt !important;
+    max-width: 150mm !important;
+  }
+
+  .cover-rule {
+    width: 58pt !important;
+    height: 3.2pt !important;
+    margin-bottom: 22pt !important;
+  }
+
+  .cover-label {
+    font-size: 8.5pt !important;
+    margin-bottom: 5pt !important;
+  }
+
+  .cover-team {
+    font-size: 12.5pt !important;
+    line-height: 1.55 !important;
+    margin-bottom: 16pt !important;
+  }
+
+  .cover-date {
+    font-size: 10pt !important;
+    margin-bottom: 3pt !important;
+  }
+
+  .cover-repo {
+    font-size: 9.2pt !important;
+  }
+
+  .toc {
+    padding: 8pt 11pt 6pt 11pt !important;
+    margin: 0 0 12pt 0 !important;
+    break-inside: avoid !important;
+  }
+
+  .toc-title {
+    font-size: 11.5pt !important;
+    margin-bottom: 3pt !important;
+  }
+
+  .toc li {
+    font-size: 8.9pt !important;
+    line-height: 1.45 !important;
+  }
+
+  hr {
+    border: none !important;
+    border-top: 0.6pt solid #d0d7de !important;
+    margin: 10pt 0 !important;
+  }
+
+  .page-break {
+    display: block !important;
+    break-before: page !important;
+    page-break-before: always !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  .frontmatter, .metadata-container, .mod-header,
+  .inline-title, .markdown-preview-view .inline-title, .markdown-preview-sizer .inline-title,
+  .workspace-leaf-content .inline-title, .mod-header .inline-title {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+}

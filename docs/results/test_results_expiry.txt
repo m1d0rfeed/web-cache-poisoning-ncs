@@ -1,0 +1,38 @@
+Deploying vulnerable environment with CACHE_TTL_SECONDS=6 ...
+ Image web-cache-poisoning-ncs-app:1.0.0 Building 
+ Image web-cache-poisoning-ncs-app:1.0.0 Built 
+ Container web-cache-poisoning-ncs-app-1 Recreate 
+ Container web-cache-poisoning-ncs-app-1 Recreated 
+ Container web-cache-poisoning-ncs-nginx-1 Recreate 
+ Container web-cache-poisoning-ncs-nginx-1 Recreated 
+ Container web-cache-poisoning-ncs-app-1 Starting 
+ Container web-cache-poisoning-ncs-app-1 Started 
+ Container web-cache-poisoning-ncs-app-1 Waiting 
+ Container web-cache-poisoning-ncs-app-1 Healthy 
+ Container web-cache-poisoning-ncs-nginx-1 Starting 
+ Container web-cache-poisoning-ncs-nginx-1 Started 
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/kali/web-cache-poisoning-ncs
+plugins: anyio-4.12.1, typeguard-4.4.4
+collecting ... collected 16 items / 15 deselected / 1 selected
+
+tests/test_live_lab.py::test_vulnerable_cached_error_expires_after_ttl PASSED [100%]
+
+======================= 1 passed, 15 deselected in 9.24s =======================
+
+Restoring the default vulnerable deployment (CACHE_TTL_SECONDS=300) ...
+ Image web-cache-poisoning-ncs-app:1.0.0 Building 
+ Image web-cache-poisoning-ncs-app:1.0.0 Built 
+ Container web-cache-poisoning-ncs-app-1 Recreate 
+ Container web-cache-poisoning-ncs-app-1 Recreated 
+ Container web-cache-poisoning-ncs-nginx-1 Recreate 
+ Container web-cache-poisoning-ncs-nginx-1 Recreated 
+ Container web-cache-poisoning-ncs-app-1 Starting 
+ Container web-cache-poisoning-ncs-app-1 Started 
+ Container web-cache-poisoning-ncs-app-1 Waiting 
+ Container web-cache-poisoning-ncs-app-1 Healthy 
+ Container web-cache-poisoning-ncs-nginx-1 Starting 
+ Container web-cache-poisoning-ncs-nginx-1 Started 
+Cache expiry test passed.
