@@ -1,0 +1,35 @@
+$ python3 -m pytest tests/test_app_unit.py -v -rs --tb=short
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/kali/web-cache-poisoning-ncs
+plugins: anyio-4.12.1, typeguard-4.4.4
+collecting ... collected 23 items
+
+tests/test_app_unit.py::test_home_page_renders_with_permanent_link PASSED [  4%]
+tests/test_app_unit.py::test_notice_page_renders_selected_notice PASSED  [  8%]
+tests/test_app_unit.py::test_second_notice_has_its_own_content PASSED    [ 13%]
+tests/test_app_unit.py::test_unknown_notice_returns_404_page PASSED      [ 17%]
+tests/test_app_unit.py::test_invalid_notice_id_returns_404[?id=abc] PASSED [ 21%]
+tests/test_app_unit.py::test_invalid_notice_id_returns_404[?id=] PASSED  [ 26%]
+tests/test_app_unit.py::test_invalid_notice_id_returns_404[?id=-1] PASSED [ 30%]
+tests/test_app_unit.py::test_invalid_notice_id_returns_404[] PASSED      [ 34%]
+tests/test_app_unit.py::test_unknown_path_returns_404_page PASSED        [ 39%]
+tests/test_app_unit.py::test_observer_page_is_never_cacheable PASSED     [ 43%]
+tests/test_app_unit.py::test_health_endpoint_reports_configuration PASSED [ 47%]
+tests/test_app_unit.py::test_static_assets_are_served PASSED             [ 52%]
+tests/test_app_unit.py::test_public_pages_have_cache_headers PASSED      [ 56%]
+tests/test_app_unit.py::test_custom_cache_ttl_is_reflected_in_headers PASSED [ 60%]
+tests/test_app_unit.py::test_security_headers_are_present PASSED         [ 65%]
+tests/test_app_unit.py::test_vulnerable_mode_builds_links_from_forwarded_host PASSED [ 69%]
+tests/test_app_unit.py::test_vulnerable_mode_error_response_has_no_no_store_header PASSED [ 73%]
+tests/test_app_unit.py::test_secure_mode_ignores_forwarded_host PASSED   [ 78%]
+tests/test_app_unit.py::test_secure_mode_rejects_unknown_host PASSED     [ 82%]
+tests/test_app_unit.py::test_secure_mode_allows_configured_host PASSED   [ 86%]
+tests/test_app_unit.py::test_secure_mode_error_responses_are_not_cacheable PASSED [ 91%]
+tests/test_app_unit.py::test_secure_mode_keeps_public_pages_cacheable PASSED [ 95%]
+tests/test_app_unit.py::test_secure_mode_health_reports_secure PASSED    [100%]
+
+============================== 23 passed in 0.54s ==============================
+
+EXIT_CODE=0

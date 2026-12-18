@@ -1,0 +1,342 @@
+
+
+############################################################################
+# 1. Deploy the VULNERABLE environment
+############################################################################
+Deploying laboratory in 'vulnerable' mode (cache TTL: 300s)...
+ Image web-cache-poisoning-ncs-app:1.0.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 546B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.16kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 613B 0.0s done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#6 DONE 0.0s
+
+#7 [3/6] RUN groupadd --system app && useradd --system --gid app --no-create-home app
+#7 CACHED
+
+#8 [4/6] COPY requirements.txt ./
+#8 CACHED
+
+#9 [5/6] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY --chown=app:app app/ ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:3515f7e7a82fd2766478fea65a76b69b2d8a1d2f029295c1fc6d604b12b49e1e done
+#12 exporting config sha256:8f6d6313825d863fcb04f1e1ac6be27907dfce9258ca0f48c949d1cdd4d2750c done
+#12 exporting attestation manifest sha256:d11cc2a164ea5f766e5c0797ca8f6887205e270680cb037299d7b008f6529ccb 0.0s done
+#12 exporting manifest list sha256:d4072f2a91dd4fa3f91958531b676ce92a5b827339a3335a12ba1adab7bba8b6 done
+#12 naming to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 unpacking to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image web-cache-poisoning-ncs-app:1.0.0 Built 
+ Container web-cache-poisoning-ncs-app-1 Recreate 
+ Container web-cache-poisoning-ncs-app-1 Recreated 
+ Container web-cache-poisoning-ncs-nginx-1 Recreate 
+ Container web-cache-poisoning-ncs-nginx-1 Recreated 
+ Container web-cache-poisoning-ncs-app-1 Starting 
+ Container web-cache-poisoning-ncs-app-1 Started 
+ Container web-cache-poisoning-ncs-app-1 Waiting 
+ Container web-cache-poisoning-ncs-app-1 Healthy 
+ Container web-cache-poisoning-ncs-nginx-1 Starting 
+ Container web-cache-poisoning-ncs-nginx-1 Started 
+
+NAME                              SERVICE   STATUS                   PORTS
+web-cache-poisoning-ncs-app-1     app       Up 7 seconds (healthy)   5000/tcp
+web-cache-poisoning-ncs-nginx-1   nginx     Up 4 seconds (healthy)   80/tcp, 127.0.0.1:8088->8080/tcp
+
+Health check: {"cache_ttl_seconds":300,"mode":"vulnerable","status":"ok","time":"2026-12-16T18:06:25+00:00","version":"1.0.0"}
+Notice board : http://127.0.0.1:8088/
+Lab observer : http://127.0.0.1:8088/lab
+
+
+############################################################################
+# 2. Scenario A - Web Cache Poisoning (vulnerable)
+############################################################################
+Scenario A: Web Cache Poisoning
+Target        : http://127.0.0.1:8088/
+Harmless host : campus-notices.example (reserved .example domain, never contacted)
+
+=== 0. Clear the Nginx cache ===
+Cache cleared: nginx restarted with an empty in-memory cache.
+
+=== 1. Normal visitor #1 (cold cache) ===
+Client          : normal-visitor-1
+HTTP status     : HTTP/1.1 200 OK
+X-Cache-Status  : MISS
+X-Rendered-At   : 2026-12-16 18:06:27 UTC
+Cache-Control   : public, max-age=300
+Permanent link  : http://127.0.0.1:8088/
+
+=== 2. Normal visitor #2 (warm cache) ===
+Client          : normal-visitor-2
+HTTP status     : HTTP/1.1 200 OK
+X-Cache-Status  : HIT
+X-Rendered-At   : 2026-12-16 18:06:27 UTC
+Cache-Control   : public, max-age=300
+Permanent link  : http://127.0.0.1:8088/
+
+=== 3. Clear the cache before the attack ===
+Cache cleared: nginx restarted with an empty in-memory cache.
+
+=== 4. Attacker sends one request with X-Forwarded-Host: campus-notices.example ===
+Client          : attacker-client
+HTTP status     : HTTP/1.1 200 OK
+X-Cache-Status  : MISS
+X-Rendered-At   : 2026-12-16 18:06:28 UTC
+Cache-Control   : public, max-age=300
+Permanent link  : http://campus-notices.example/
+
+=== 5. Independent visitor sends a normal request (no special headers) ===
+Client          : independent-visitor
+HTTP status     : HTTP/1.1 200 OK
+X-Cache-Status  : HIT
+X-Rendered-At   : 2026-12-16 18:06:28 UTC
+Cache-Control   : public, max-age=300
+Permanent link  : http://campus-notices.example/
+
+=== 6. Result ===
+POISONED: the independent visitor received the cached response created by the attacker.
+Legitimate permanent link : http://127.0.0.1:8088/
+Cached permanent link     : http://campus-notices.example/
+Cache status for visitor  : HIT
+Attacker render time      : 2026-12-16 18:06:28 UTC
+Visitor render time       : 2026-12-16 18:06:28 UTC
+
+=== 7. Nginx access log (real entries) ===
+2026-12-16T18:06:27+00:00 172.19.0.1 "GET / HTTP/1.1" 200 cache=MISS bytes=2835 rt=0.013 host="127.0.0.1" xfh="-" xff="-" ua="normal-visitor-1"
+2026-12-16T18:06:27+00:00 172.19.0.1 "GET / HTTP/1.1" 200 cache=HIT bytes=2835 rt=0.000 host="127.0.0.1" xfh="-" xff="-" ua="normal-visitor-2"
+2026-12-16T18:06:28+00:00 172.19.0.1 "GET / HTTP/1.1" 200 cache=MISS bytes=2843 rt=0.003 host="127.0.0.1" xfh="campus-notices.example" xff="-" ua="attacker-client"
+2026-12-16T18:06:28+00:00 172.19.0.1 "GET / HTTP/1.1" 200 cache=HIT bytes=2843 rt=0.000 host="127.0.0.1" xfh="-" xff="-" ua="independent-visitor"
+
+=== 8. Cleanup ===
+Cache cleared: nginx restarted with an empty in-memory cache.
+The cache was cleared again; the poisoned entry is no longer served.
+
+
+############################################################################
+# 3. Scenario B - Cache-Poisoned Denial of Service (vulnerable)
+############################################################################
+Scenario B: Cache-Poisoned Denial of Service
+Target        : http://127.0.0.1:8088/notice?id=1 (valid notice)
+Poison request: http://127.0.0.1:8088/notice?id=999 (non-existent notice)
+
+=== 0. Clear the Nginx cache ===
+Cache cleared: nginx restarted with an empty in-memory cache.
+
+=== 1. Normal visitor #1 requests the valid notice (cold cache) ===
+Client          : normal-visitor-1
+HTTP status     : HTTP/1.1 200 OK
+X-Cache-Status  : MISS
+Cache-Control   : public, max-age=300
+X-Rendered-At   : 2026-12-16 18:06:30 UTC
+Page heading    : 
+
+=== 2. Normal visitor #2 requests the same notice (warm cache) ===
+Client          : normal-visitor-2
+HTTP status     : HTTP/1.1 200 OK
+X-Cache-Status  : HIT
+Cache-Control   : public, max-age=300
+X-Rendered-At   : 2026-12-16 18:06:30 UTC
+Page heading    : 
+
+=== 3. Clear the cache before the attack ===
+Cache cleared: nginx restarted with an empty in-memory cache.
+
+=== 4. Attacker sends ONE request for a non-existent notice (?id=999) ===
+Client          : attacker-client
+HTTP status     : HTTP/1.1 404 NOT FOUND
+X-Cache-Status  : MISS
+Cache-Control   : 
+X-Rendered-At   : 2026-12-16 18:06:31 UTC
+Page heading    : 
+Error message   : Notice #999 does not exist on the notice board.
+
+=== 5. Independent visitor requests the VALID notice (?id=1) ===
+Client          : independent-visitor
+HTTP status     : HTTP/1.1 404 NOT FOUND
+X-Cache-Status  : HIT
+Cache-Control   : 
+X-Rendered-At   : 2026-12-16 18:06:31 UTC
+Page heading    : 
+Error message   : Notice #999 does not exist on the notice board.
+
+=== 6. Another visitor one second later (error persistence) ===
+Client          : visitor-one-second-later
+HTTP status     : HTTP/1.1 404 NOT FOUND
+X-Cache-Status  : HIT
+Cache-Control   : 
+X-Rendered-At   : 2026-12-16 18:06:31 UTC
+Page heading    : 
+Error message   : Notice #999 does not exist on the notice board.
+
+=== 7. Result ===
+DENIAL OF SERVICE: the valid notice is unavailable; a cached error is served to every visitor.
+Valid notice requested         : http://127.0.0.1:8088/notice?id=1
+Status served to the visitor   : HTTP 404 (cache HIT)
+Cached error message           : Notice #999 does not exist on the notice board.
+Attacker render time           : 2026-12-16 18:06:31 UTC
+First visitor render time      : 2026-12-16 18:06:31 UTC
+Second visitor render time     : 2026-12-16 18:06:31 UTC
+Traffic needed                 : one request (no high-volume traffic)
+
+=== 8. Nginx access log (real entries) ===
+2026-12-16T18:06:30+00:00 172.19.0.1 "GET /notice?id=1 HTTP/1.1" 200 cache=MISS bytes=2621 rt=0.006 host="127.0.0.1" xfh="-" xff="-" ua="normal-visitor-1"
+2026-12-16T18:06:30+00:00 172.19.0.1 "GET /notice?id=1 HTTP/1.1" 200 cache=HIT bytes=2621 rt=0.000 host="127.0.0.1" xfh="-" xff="-" ua="normal-visitor-2"
+2026-12-16T18:06:31+00:00 172.19.0.1 "GET /notice?id=999 HTTP/1.1" 404 cache=MISS bytes=1406 rt=0.012 host="127.0.0.1" xfh="-" xff="-" ua="attacker-client"
+2026-12-16T18:06:32+00:00 172.19.0.1 "GET /notice?id=1 HTTP/1.1" 404 cache=HIT bytes=1406 rt=0.000 host="127.0.0.1" xfh="-" xff="-" ua="independent-visitor"
+2026-12-16T18:06:33+00:00 172.19.0.1 "GET /notice?id=1 HTTP/1.1" 404 cache=HIT bytes=1406 rt=0.000 host="127.0.0.1" xfh="-" xff="-" ua="visitor-one-second-later"
+
+=== 9. Recovery: controlled cache reset ===
+Cache cleared: nginx restarted with an empty in-memory cache.
+Client          : visitor-after-reset
+HTTP status     : HTTP/1.1 200 OK
+X-Cache-Status  : MISS
+Cache-Control   : public, max-age=300
+X-Rendered-At   : 2026-12-16 18:06:34 UTC
+Page heading    : 
+RECOVERED: after the cache reset the legitimate notice is available again.
+
+Note: without a manual reset, the cached error disappears when the cache TTL
+expires. Run ./scripts/run-expiry-test.sh to verify expiry automatically.
+
+
+############################################################################
+# 4. Switch to the SECURE environment
+############################################################################
+Deploying laboratory in 'secure' mode (cache TTL: 300s)...
+ Image web-cache-poisoning-ncs-app:1.0.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 546B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.16kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 613B done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#6 DONE 0.0s
+
+#7 [3/6] RUN groupadd --system app && useradd --system --gid app --no-create-home app
+#7 CACHED
+
+#8 [4/6] COPY requirements.txt ./
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [5/6] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [6/6] COPY --chown=app:app app/ ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:3515f7e7a82fd2766478fea65a76b69b2d8a1d2f029295c1fc6d604b12b49e1e done
+#12 exporting config sha256:8f6d6313825d863fcb04f1e1ac6be27907dfce9258ca0f48c949d1cdd4d2750c done
+#12 exporting attestation manifest sha256:37f76eb37149cec5f8d5cd9bc71c2ebba4d2eb918da59e4f55b1626822a6f667 0.0s done
+#12 exporting manifest list sha256:9987bc1f0939ab207050abba13c904e0384d9d778db7b2e77ece895466f9b485 done
+#12 naming to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 unpacking to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image web-cache-poisoning-ncs-app:1.0.0 Built 
+ Container web-cache-poisoning-ncs-app-1 Recreate 
+ Container web-cache-poisoning-ncs-app-1 Recreated 
+ Container web-cache-poisoning-ncs-nginx-1 Recreate 
+ Container web-cache-poisoning-ncs-nginx-1 Recreated 
+ Container web-cache-poisoning-ncs-app-1 Starting 
+ Container web-cache-poisoning-ncs-app-1 Started 
+ Container web-cache-poisoning-ncs-app-1 Waiting 
+ Container web-cache-poisoning-ncs-app-1 Healthy 
+ Container web-cache-poisoning-ncs-nginx-1 Starting 
+ Container web-cache-poisoning-ncs-nginx-1 Started 
+
+NAME                              SERVICE   STATUS                   PORTS
+web-cache-poisoning-ncs-app-1     app       Up 7 seconds (healthy)   5000/tcp
+web-cache-poisoning-ncs-nginx-1   nginx     Up 4 seconds (healthy)   80/tcp, 127.0.0.1:8088->8080/tcp
+
+Health check: {"cache_ttl_seconds":300,"mode":"secure","status":"ok","time":"2026-12-16T18:06:44+00:00","version":"1.0.0"}
+Notice board : http://127.0.0.1:8088/
+Lab observer : http://127.0.0.1:8088/lab
+
+
+############################################################################
+# 5. Retest Scenario A - X-Forwarded-Host must be ignored
+############################################################################
+Cache cleared: nginx restarted with an empty in-memory cache.
+Attacker request : HTTP 200, cache MISS, link http://127.0.0.1:8088/
+Visitor request  : HTTP 200, cache HIT, link http://127.0.0.1:8088/
+MITIGATED: the poisoned host does not appear and legitimate caching still works.
+
+
+############################################################################
+# 6. Retest scenario A - unknown Host header must be rejected
+############################################################################
+REJECTED: Nginx closed the connection for Host: campus-notices.example (default server, HTTP 444).
+
+
+############################################################################
+# 7. Retest Scenario B - error responses must not be cached
+############################################################################
+Cache cleared: nginx restarted with an empty in-memory cache.
+Poison attempt 1 : HTTP 404, cache MISS, Cache-Control: no-store
+Poison attempt 2 : HTTP 404, cache MISS, Cache-Control: no-store
+Visitor request 1 : HTTP 200, cache MISS
+Visitor request 2 : HTTP 200, cache HIT
+MITIGATED: errors are never cached, the valid notice is available, and legitimate caching still works.
+
+
+############################################################################
+# 8. Observer page
+############################################################################
+GET /lab : HTTP 200, cache BYPASS, Cache-Control: no-store
+Open http://127.0.0.1:8088/lab in a browser to probe both pages interactively.
+
+
+############################################################################
+# Demonstration finished
+############################################################################
+The secure environment remains deployed.

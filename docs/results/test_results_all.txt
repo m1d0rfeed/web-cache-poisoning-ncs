@@ -1,0 +1,285 @@
+
+############################################################################
+# Unit tests: Flask application
+############################################################################
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/kali/web-cache-poisoning-ncs
+plugins: anyio-4.12.1, typeguard-4.4.4
+collecting ... collected 23 items
+
+tests/test_app_unit.py::test_home_page_renders_with_permanent_link PASSED [  4%]
+tests/test_app_unit.py::test_notice_page_renders_selected_notice PASSED  [  8%]
+tests/test_app_unit.py::test_second_notice_has_its_own_content PASSED    [ 13%]
+tests/test_app_unit.py::test_unknown_notice_returns_404_page PASSED      [ 17%]
+tests/test_app_unit.py::test_invalid_notice_id_returns_404[?id=abc] PASSED [ 21%]
+tests/test_app_unit.py::test_invalid_notice_id_returns_404[?id=] PASSED  [ 26%]
+tests/test_app_unit.py::test_invalid_notice_id_returns_404[?id=-1] PASSED [ 30%]
+tests/test_app_unit.py::test_invalid_notice_id_returns_404[] PASSED      [ 34%]
+tests/test_app_unit.py::test_unknown_path_returns_404_page PASSED        [ 39%]
+tests/test_app_unit.py::test_observer_page_is_never_cacheable PASSED     [ 43%]
+tests/test_app_unit.py::test_health_endpoint_reports_configuration PASSED [ 47%]
+tests/test_app_unit.py::test_static_assets_are_served PASSED             [ 52%]
+tests/test_app_unit.py::test_public_pages_have_cache_headers PASSED      [ 56%]
+tests/test_app_unit.py::test_custom_cache_ttl_is_reflected_in_headers PASSED [ 60%]
+tests/test_app_unit.py::test_security_headers_are_present PASSED         [ 65%]
+tests/test_app_unit.py::test_vulnerable_mode_builds_links_from_forwarded_host PASSED [ 69%]
+tests/test_app_unit.py::test_vulnerable_mode_error_response_has_no_no_store_header PASSED [ 73%]
+tests/test_app_unit.py::test_secure_mode_ignores_forwarded_host PASSED   [ 78%]
+tests/test_app_unit.py::test_secure_mode_rejects_unknown_host PASSED     [ 82%]
+tests/test_app_unit.py::test_secure_mode_allows_configured_host PASSED   [ 86%]
+tests/test_app_unit.py::test_secure_mode_error_responses_are_not_cacheable PASSED [ 91%]
+tests/test_app_unit.py::test_secure_mode_keeps_public_pages_cacheable PASSED [ 95%]
+tests/test_app_unit.py::test_secure_mode_health_reports_secure PASSED    [100%]
+
+============================== 23 passed in 0.49s ==============================
+
+############################################################################
+# Deploy vulnerable environment
+############################################################################
+Deploying laboratory in 'vulnerable' mode (cache TTL: 300s)...
+ Image web-cache-poisoning-ncs-app:1.0.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 546B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.16kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 613B done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#6 DONE 0.0s
+
+#7 [3/6] RUN groupadd --system app && useradd --system --gid app --no-create-home app
+#7 CACHED
+
+#8 [4/6] COPY requirements.txt ./
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [5/6] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [6/6] COPY --chown=app:app app/ ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:3515f7e7a82fd2766478fea65a76b69b2d8a1d2f029295c1fc6d604b12b49e1e done
+#12 exporting config sha256:8f6d6313825d863fcb04f1e1ac6be27907dfce9258ca0f48c949d1cdd4d2750c done
+#12 exporting attestation manifest sha256:4ff247be1365a2cad2db0b252b1b209e587eb14db7744b632c46aa946e3b272b 0.0s done
+#12 exporting manifest list sha256:eec5b7f99fe4540b07c634a44d4280ea844690fb15817498e45639f2e5a5005f done
+#12 naming to docker.io/library/web-cache-poisoning-ncs-app:1.0.0
+#12 naming to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 unpacking to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image web-cache-poisoning-ncs-app:1.0.0 Built 
+ Container web-cache-poisoning-ncs-app-1 Recreate 
+ Container web-cache-poisoning-ncs-app-1 Recreated 
+ Container web-cache-poisoning-ncs-nginx-1 Recreate 
+ Container web-cache-poisoning-ncs-nginx-1 Recreated 
+ Container web-cache-poisoning-ncs-app-1 Starting 
+ Container web-cache-poisoning-ncs-app-1 Started 
+ Container web-cache-poisoning-ncs-app-1 Waiting 
+ Container web-cache-poisoning-ncs-app-1 Healthy 
+ Container web-cache-poisoning-ncs-nginx-1 Starting 
+ Container web-cache-poisoning-ncs-nginx-1 Started 
+
+NAME                              SERVICE   STATUS                   PORTS
+web-cache-poisoning-ncs-app-1     app       Up 7 seconds (healthy)   5000/tcp
+web-cache-poisoning-ncs-nginx-1   nginx     Up 4 seconds (healthy)   80/tcp, 127.0.0.1:8088->8080/tcp
+
+Health check: {"cache_ttl_seconds":300,"mode":"vulnerable","status":"ok","time":"2026-12-16T18:01:31+00:00","version":"1.0.0"}
+Notice board : http://127.0.0.1:8088/
+Lab observer : http://127.0.0.1:8088/lab
+
+############################################################################
+# Live tests: vulnerable environment
+############################################################################
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/kali/web-cache-poisoning-ncs
+plugins: anyio-4.12.1, typeguard-4.4.4
+collecting ... collected 27 items
+
+tests/test_security_regression.py::test_secure_unit_forwarded_host_is_ignored PASSED [  3%]
+tests/test_security_regression.py::test_secure_unit_untrusted_host_is_rejected PASSED [  7%]
+tests/test_security_regression.py::test_secure_unit_error_response_is_no_store PASSED [ 11%]
+tests/test_security_regression.py::test_secure_unit_public_page_remains_cacheable PASSED [ 14%]
+tests/test_security_regression.py::test_secure_unit_observer_page_is_no_store PASSED [ 18%]
+tests/test_security_regression.py::test_secure_live_forwarded_host_does_not_poison_cache SKIPPED [ 22%]
+tests/test_security_regression.py::test_secure_live_unknown_host_is_rejected_before_cache SKIPPED [ 25%]
+tests/test_security_regression.py::test_secure_live_cache_key_keeps_query_strings_separate SKIPPED [ 29%]
+tests/test_security_regression.py::test_secure_live_error_responses_are_never_cached SKIPPED [ 33%]
+tests/test_security_regression.py::test_secure_live_legitimate_caching_still_works SKIPPED [ 37%]
+tests/test_security_regression.py::test_secure_live_observer_and_health_bypass_cache SKIPPED [ 40%]
+tests/test_live_lab.py::test_containers_are_running_and_healthy PASSED   [ 44%]
+tests/test_live_lab.py::test_nginx_is_published_on_loopback_only PASSED  [ 48%]
+tests/test_live_lab.py::test_health_endpoint_reports_lab_configuration PASSED [ 51%]
+tests/test_live_lab.py::test_public_pages_are_available PASSED           [ 55%]
+tests/test_live_lab.py::test_observer_page_is_available_and_uncached PASSED [ 59%]
+tests/test_live_lab.py::test_security_headers_on_public_page PASSED      [ 62%]
+tests/test_live_lab.py::test_home_page_normal_cache_lifecycle PASSED     [ 66%]
+tests/test_live_lab.py::test_notice_page_normal_cache_lifecycle PASSED   [ 70%]
+tests/test_live_lab.py::test_cache_reset_makes_the_cache_cold_again PASSED [ 74%]
+tests/test_live_lab.py::test_vulnerable_web_cache_poisoning PASSED       [ 77%]
+tests/test_live_lab.py::test_vulnerable_cache_poisoned_dos PASSED        [ 81%]
+tests/test_live_lab.py::test_vulnerable_cached_error_expires_after_ttl SKIPPED [ 85%]
+tests/test_live_lab.py::test_secure_web_cache_poisoning_is_prevented SKIPPED [ 88%]
+tests/test_live_lab.py::test_secure_unknown_host_is_rejected SKIPPED     [ 92%]
+tests/test_live_lab.py::test_secure_cache_poisoned_dos_is_prevented SKIPPED [ 96%]
+tests/test_live_lab.py::test_secure_legitimate_caching_is_preserved SKIPPED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_security_regression.py:96: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:114: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:136: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:152: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:169: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_security_regression.py:190: secure regression tests require secure mode (current mode: vulnerable)
+SKIPPED [1] tests/test_live_lab.py:315: cache TTL is 300s; run ./scripts/run-expiry-test.sh to verify expiration with a short TTL
+SKIPPED [1] tests/test_live_lab.py:338: test requires the secure environment (current: vulnerable)
+SKIPPED [1] tests/test_live_lab.py:358: test requires the secure environment (current: vulnerable)
+SKIPPED [1] tests/test_live_lab.py:378: test requires the secure environment (current: vulnerable)
+SKIPPED [1] tests/test_live_lab.py:399: test requires the secure environment (current: vulnerable)
+======================= 16 passed, 11 skipped in 18.00s ========================
+
+############################################################################
+# Deploy secure environment
+############################################################################
+Deploying laboratory in 'secure' mode (cache TTL: 300s)...
+ Image web-cache-poisoning-ncs-app:1.0.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 546B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.16kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 613B done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [4/6] COPY requirements.txt ./
+#8 CACHED
+
+#9 [3/6] RUN groupadd --system app && useradd --system --gid app --no-create-home app
+#9 CACHED
+
+#10 [5/6] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [6/6] COPY --chown=app:app app/ ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:3515f7e7a82fd2766478fea65a76b69b2d8a1d2f029295c1fc6d604b12b49e1e done
+#12 exporting config sha256:8f6d6313825d863fcb04f1e1ac6be27907dfce9258ca0f48c949d1cdd4d2750c done
+#12 exporting attestation manifest sha256:38db05ce59d206e22bcf8b29c2760ab7673b86eb347b06f041d2f9300ed4b737 0.0s done
+#12 exporting manifest list sha256:402d56550bc251e9097891cd0790dc65d7423b86012bc3226027d639003ed07f done
+#12 naming to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 unpacking to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image web-cache-poisoning-ncs-app:1.0.0 Built 
+ Container web-cache-poisoning-ncs-app-1 Recreate 
+ Container web-cache-poisoning-ncs-app-1 Recreated 
+ Container web-cache-poisoning-ncs-nginx-1 Recreate 
+ Container web-cache-poisoning-ncs-nginx-1 Recreated 
+ Container web-cache-poisoning-ncs-app-1 Starting 
+ Container web-cache-poisoning-ncs-app-1 Started 
+ Container web-cache-poisoning-ncs-app-1 Waiting 
+ Container web-cache-poisoning-ncs-app-1 Healthy 
+ Container web-cache-poisoning-ncs-nginx-1 Starting 
+ Container web-cache-poisoning-ncs-nginx-1 Started 
+
+NAME                              SERVICE   STATUS                   PORTS
+web-cache-poisoning-ncs-app-1     app       Up 7 seconds (healthy)   5000/tcp
+web-cache-poisoning-ncs-nginx-1   nginx     Up 4 seconds (healthy)   80/tcp, 127.0.0.1:8088->8080/tcp
+
+Health check: {"cache_ttl_seconds":300,"mode":"secure","status":"ok","time":"2026-12-16T18:02:02+00:00","version":"1.0.0"}
+Notice board : http://127.0.0.1:8088/
+Lab observer : http://127.0.0.1:8088/lab
+
+############################################################################
+# Live tests: secure environment
+############################################################################
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/kali/web-cache-poisoning-ncs
+plugins: anyio-4.12.1, typeguard-4.4.4
+collecting ... collected 27 items
+
+tests/test_security_regression.py::test_secure_unit_forwarded_host_is_ignored PASSED [  3%]
+tests/test_security_regression.py::test_secure_unit_untrusted_host_is_rejected PASSED [  7%]
+tests/test_security_regression.py::test_secure_unit_error_response_is_no_store PASSED [ 11%]
+tests/test_security_regression.py::test_secure_unit_public_page_remains_cacheable PASSED [ 14%]
+tests/test_security_regression.py::test_secure_unit_observer_page_is_no_store PASSED [ 18%]
+tests/test_security_regression.py::test_secure_live_forwarded_host_does_not_poison_cache PASSED [ 22%]
+tests/test_security_regression.py::test_secure_live_unknown_host_is_rejected_before_cache PASSED [ 25%]
+tests/test_security_regression.py::test_secure_live_cache_key_keeps_query_strings_separate PASSED [ 29%]
+tests/test_security_regression.py::test_secure_live_error_responses_are_never_cached PASSED [ 33%]
+tests/test_security_regression.py::test_secure_live_legitimate_caching_still_works PASSED [ 37%]
+tests/test_security_regression.py::test_secure_live_observer_and_health_bypass_cache PASSED [ 40%]
+tests/test_live_lab.py::test_containers_are_running_and_healthy PASSED   [ 44%]
+tests/test_live_lab.py::test_nginx_is_published_on_loopback_only PASSED  [ 48%]
+tests/test_live_lab.py::test_health_endpoint_reports_lab_configuration PASSED [ 51%]
+tests/test_live_lab.py::test_public_pages_are_available PASSED           [ 55%]
+tests/test_live_lab.py::test_observer_page_is_available_and_uncached PASSED [ 59%]
+tests/test_live_lab.py::test_security_headers_on_public_page PASSED      [ 62%]
+tests/test_live_lab.py::test_home_page_normal_cache_lifecycle PASSED     [ 66%]
+tests/test_live_lab.py::test_notice_page_normal_cache_lifecycle PASSED   [ 70%]
+tests/test_live_lab.py::test_cache_reset_makes_the_cache_cold_again PASSED [ 74%]
+tests/test_live_lab.py::test_vulnerable_web_cache_poisoning SKIPPED      [ 77%]
+tests/test_live_lab.py::test_vulnerable_cache_poisoned_dos SKIPPED (...) [ 81%]
+tests/test_live_lab.py::test_vulnerable_cached_error_expires_after_ttl SKIPPED [ 85%]
+tests/test_live_lab.py::test_secure_web_cache_poisoning_is_prevented PASSED [ 88%]
+tests/test_live_lab.py::test_secure_unknown_host_is_rejected PASSED      [ 92%]
+tests/test_live_lab.py::test_secure_cache_poisoned_dos_is_prevented PASSED [ 96%]
+tests/test_live_lab.py::test_secure_legitimate_caching_is_preserved PASSED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_live_lab.py:221: test requires the vulnerable environment (current: secure)
+SKIPPED [1] tests/test_live_lab.py:268: test requires the vulnerable environment (current: secure)
+SKIPPED [1] tests/test_live_lab.py:311: test requires the vulnerable environment (current: secure)
+======================== 24 passed, 3 skipped in 22.71s ========================
+
+TEST RUN COMPLETED SUCCESSFULLY (mode: all).

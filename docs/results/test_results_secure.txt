@@ -1,0 +1,43 @@
+$ python3 -m pytest tests/test_security_regression.py tests/test_live_lab.py -v -rs --tb=short
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/kali/web-cache-poisoning-ncs
+plugins: anyio-4.12.1, typeguard-4.4.4
+collecting ... collected 27 items
+
+tests/test_security_regression.py::test_secure_unit_forwarded_host_is_ignored PASSED [  3%]
+tests/test_security_regression.py::test_secure_unit_untrusted_host_is_rejected PASSED [  7%]
+tests/test_security_regression.py::test_secure_unit_error_response_is_no_store PASSED [ 11%]
+tests/test_security_regression.py::test_secure_unit_public_page_remains_cacheable PASSED [ 14%]
+tests/test_security_regression.py::test_secure_unit_observer_page_is_no_store PASSED [ 18%]
+tests/test_security_regression.py::test_secure_live_forwarded_host_does_not_poison_cache PASSED [ 22%]
+tests/test_security_regression.py::test_secure_live_unknown_host_is_rejected_before_cache PASSED [ 25%]
+tests/test_security_regression.py::test_secure_live_cache_key_keeps_query_strings_separate PASSED [ 29%]
+tests/test_security_regression.py::test_secure_live_error_responses_are_never_cached PASSED [ 33%]
+tests/test_security_regression.py::test_secure_live_legitimate_caching_still_works PASSED [ 37%]
+tests/test_security_regression.py::test_secure_live_observer_and_health_bypass_cache PASSED [ 40%]
+tests/test_live_lab.py::test_containers_are_running_and_healthy PASSED   [ 44%]
+tests/test_live_lab.py::test_nginx_is_published_on_loopback_only PASSED  [ 48%]
+tests/test_live_lab.py::test_health_endpoint_reports_lab_configuration PASSED [ 51%]
+tests/test_live_lab.py::test_public_pages_are_available PASSED           [ 55%]
+tests/test_live_lab.py::test_observer_page_is_available_and_uncached PASSED [ 59%]
+tests/test_live_lab.py::test_security_headers_on_public_page PASSED      [ 62%]
+tests/test_live_lab.py::test_home_page_normal_cache_lifecycle PASSED     [ 66%]
+tests/test_live_lab.py::test_notice_page_normal_cache_lifecycle PASSED   [ 70%]
+tests/test_live_lab.py::test_cache_reset_makes_the_cache_cold_again PASSED [ 74%]
+tests/test_live_lab.py::test_vulnerable_web_cache_poisoning SKIPPED      [ 77%]
+tests/test_live_lab.py::test_vulnerable_cache_poisoned_dos SKIPPED (...) [ 81%]
+tests/test_live_lab.py::test_vulnerable_cached_error_expires_after_ttl SKIPPED [ 85%]
+tests/test_live_lab.py::test_secure_web_cache_poisoning_is_prevented PASSED [ 88%]
+tests/test_live_lab.py::test_secure_unknown_host_is_rejected PASSED      [ 92%]
+tests/test_live_lab.py::test_secure_cache_poisoned_dos_is_prevented PASSED [ 96%]
+tests/test_live_lab.py::test_secure_legitimate_caching_is_preserved PASSED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_live_lab.py:221: test requires the vulnerable environment (current: secure)
+SKIPPED [1] tests/test_live_lab.py:268: test requires the vulnerable environment (current: secure)
+SKIPPED [1] tests/test_live_lab.py:311: test requires the vulnerable environment (current: secure)
+======================== 24 passed, 3 skipped in 23.20s ========================
+
+EXIT_CODE=0

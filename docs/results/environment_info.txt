@@ -1,0 +1,105 @@
+Date (UTC): 2026-12-15 22:02:33 UTC
+Host: kali  Linux kali 7.0.12+kali-amd64 #1 SMP PREEMPT_DYNAMIC Kali 7.0.12-2kali1 (2026-06-18) x86_64 GNU/Linux
+OS: Kali GNU/Linux Rolling
+Docker: Docker version 29.9.3, build 5457199
+Docker Compose: Docker Compose version v5.7.0
+Host Python: Python 3.14.8
+cURL: curl 8.22.0 (x86_64-pc-linux-gnu) libcurl/8.22.0 OpenSSL/3.6.3 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.23.1 libssh2/1.11.1 nghttp2/1.70.0 ngtcp2/1.24.0 nghttp3/1.17.0 mit-krb5/1.22.1 OpenLDAP/2.6.13
+Git: git version 2.53.0
+GitHub HEAD: 11d07f9e44f33f00709474b8b798586c5f81a58b	HEAD
+
+=== Clean stop ===
+ Container web-cache-poisoning-ncs-nginx-1 Stopping 
+ Container web-cache-poisoning-ncs-nginx-1 Stopped 
+ Container web-cache-poisoning-ncs-nginx-1 Removing 
+ Container web-cache-poisoning-ncs-nginx-1 Removed 
+ Container web-cache-poisoning-ncs-app-1 Stopping 
+ Container web-cache-poisoning-ncs-app-1 Stopped 
+ Container web-cache-poisoning-ncs-app-1 Removing 
+ Container web-cache-poisoning-ncs-app-1 Removed 
+ Network web-cache-poisoning-ncs_lab Removing 
+ Network web-cache-poisoning-ncs_edge Removing 
+ Network web-cache-poisoning-ncs_edge Removed 
+ Network web-cache-poisoning-ncs_lab Removed 
+Laboratory stopped.
+
+=== Clean deploy (vulnerable) ===
+Deploying laboratory in 'vulnerable' mode (cache TTL: 300s)...
+ Image web-cache-poisoning-ncs-app:1.0.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 546B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.16kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 613B done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [5/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [3/6] RUN groupadd --system app && useradd --system --gid app --no-create-home app
+#9 CACHED
+
+#10 [4/6] COPY requirements.txt ./
+#10 CACHED
+
+#11 [6/6] COPY --chown=app:app app/ ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:fe886c74847ff2f05840886dda589be19161a4d9bae8ec2da43aa84dab843475 done
+#12 exporting config sha256:907da7e0e14777c198ae7cd6f7347f750fd23e618935483c4c9bacba191b2743 done
+#12 exporting attestation manifest sha256:15832cd386221e8b1cf76b7c1af779f813d69ca930c98040d7ff311040703a9d 0.0s done
+#12 exporting manifest list sha256:c3b0b84ff45f4d6e3243924c41ddfbdd3ad93b52b9fc2c067c597452e65ab9e2 done
+#12 naming to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 unpacking to docker.io/library/web-cache-poisoning-ncs-app:1.0.0 done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image web-cache-poisoning-ncs-app:1.0.0 Built 
+ Network web-cache-poisoning-ncs_edge Creating 
+ Network web-cache-poisoning-ncs_edge Creating 
+ Network web-cache-poisoning-ncs_lab Creating 
+ Network web-cache-poisoning-ncs_lab Creating 
+ Network web-cache-poisoning-ncs_edge Created 
+ Network web-cache-poisoning-ncs_edge Created 
+ Network web-cache-poisoning-ncs_lab Created 
+ Network web-cache-poisoning-ncs_lab Created 
+ Container web-cache-poisoning-ncs-app-1 Creating 
+ Container web-cache-poisoning-ncs-app-1 Created 
+ Container web-cache-poisoning-ncs-nginx-1 Creating 
+ Container web-cache-poisoning-ncs-nginx-1 Created 
+ Container web-cache-poisoning-ncs-app-1 Starting 
+ Container web-cache-poisoning-ncs-app-1 Started 
+ Container web-cache-poisoning-ncs-app-1 Waiting 
+ Container web-cache-poisoning-ncs-app-1 Healthy 
+ Container web-cache-poisoning-ncs-nginx-1 Starting 
+ Container web-cache-poisoning-ncs-nginx-1 Started 
+
+NAME                              SERVICE   STATUS                   PORTS
+web-cache-poisoning-ncs-app-1     app       Up 7 seconds (healthy)   5000/tcp
+web-cache-poisoning-ncs-nginx-1   nginx     Up 4 seconds (healthy)   80/tcp, 127.0.0.1:8088->8080/tcp
+
+Health check: {"cache_ttl_seconds":300,"mode":"vulnerable","status":"ok","time":"2026-12-15T22:02:46+00:00","version":"1.0.0"}
+Notice board : http://127.0.0.1:8088/
+Lab observer : http://127.0.0.1:8088/lab
